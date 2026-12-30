@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8fafc">
+  <meta name="description" content="Monitoring Packing MI ke JB - Bali Project. Input realisasi harian dalam JB, pantau tonase dan achievement.">
+  <title>Monitoring Packing MI ke JB | Bali Project</title>
+  <style>
+    :root{
+      --navy:#10243b;--navy2:#193954;--blue:#2563eb;--blue2:#1d4ed8;
+      --teal:#0f9b8e;--teal-soft:#e8f8f5;--gold:#f2b84b;--gold-soft:#fff7e6;
+      --bg:#f3f6fa;--card:#fff;--line:#e4eaf1;--muted:#718096;--ink:#17283b;
+      --green:#15803d;--green-bg:#eaf8ef;--red:#b42318;
+      --shadow:0 12px 32px rgba(16,36,59,.07);--radius:18px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+    body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+    button,input,select{font:inherit}
+    .hero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(120deg,#0d2035 0%,#173b58 58%,#176b70 120%);padding:22px 18px 76px}
+    .hero:before,.hero:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.09);border-radius:50%;pointer-events:none}
+    .hero:before{width:360px;height:360px;right:-95px;top:-190px}
+    .hero:after{width:250px;height:250px;right:10px;top:-135px}
+    .hero-inner,.container{width:min(1480px,100%);margin:0 auto;position:relative}
+    .brandline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}
+    .brand{display:flex;align-items:center;gap:10px;font-size:11px;font-weight:850;letter-spacing:1.7px;text-transform:uppercase;color:#c9d9e7}
+    .brand-mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#21b4a3,#0d7c79);display:grid;place-items:center;font-size:15px;font-weight:900;color:white;box-shadow:0 5px 16px #061a2c66}
+    .project-tag{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.09);color:#f4f8fb;border-radius:999px;padding:7px 11px;font-size:10px;font-weight:800;letter-spacing:.8px;white-space:nowrap}
+    .eyebrow{color:#7fe0d1;font-size:10px;letter-spacing:2px;font-weight:900;text-transform:uppercase;margin:0 0 7px}
+    h1{font-size:clamp(26px,5vw,39px);letter-spacing:-1.3px;line-height:1.12;margin:0 0 9px;font-weight:900;max-width:760px}
+    .hero-sub{color:#d2e2ed;font-size:14px;margin:0;max-width:610px}
+    .hero-sub strong{color:#fff}
+    .content{padding:0 16px 42px;margin-top:-48px;position:relative;z-index:2}
+    .container{display:grid;gap:16px}
+    .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:1px}
+    .kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 16px;box-shadow:var(--shadow);min-width:0}
+    .kpi-label{font-size:10px;color:var(--muted);font-weight:850;text-transform:uppercase;letter-spacing:.8px;margin-bottom:7px}
+    .kpi-value{font-size:clamp(19px,3vw,26px);font-weight:900;letter-spacing:-.6px;color:var(--navy);font-variant-numeric:tabular-nums;white-space:nowrap}
+    .kpi-foot{font-size:10px;color:#8997a7;margin-top:3px}
+    .kpi.accent{background:linear-gradient(145deg,#e9faf6,#fff);border-color:#cceee6}
+    .kpi.accent .kpi-value{color:#087f72}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+    .panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:18px}
+    .section-title{font-size:17px;color:var(--navy);font-weight:900;letter-spacing:-.3px;margin:0 0 4px}
+    .hint{font-size:12px;color:var(--muted);margin:0;line-height:1.55}
+    .section-index{width:34px;height:34px;flex:0 0 34px;border-radius:11px;display:grid;place-items:center;background:#edf4fb;color:#255071;font-size:12px;font-weight:900}
+    .head-left{display:flex;align-items:flex-start;gap:11px}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+    label{display:block;font-size:11px;font-weight:850;color:#42566b;margin:0 0 7px}
+    input[type=date],input[type=password],input[type=number],select{width:100%;min-height:48px;border:1px solid #d5dee8;border-radius:12px;padding:12px 13px;background:#fff;color:var(--ink);outline:none;transition:border .15s,box-shadow .15s;appearance:auto}
+    input:focus,select:focus{border-color:#4d83dc;box-shadow:0 0 0 4px #2563eb15}
+    select{font-weight:750}
+    .secure-settings{margin-top:13px;border:1px solid #e7edf3;border-radius:12px;padding:10px 12px;background:#fbfcfe}
+    .secure-settings summary{font-size:11px;font-weight:850;color:#53677a;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between}
+    .secure-settings summary::-webkit-details-marker{display:none}
+    .secure-settings summary:after{content:"＋";font-size:15px;color:#718096}
+    .secure-settings[open] summary:after{content:"−"}
+    .connection-note{display:flex;align-items:center;gap:9px;margin-top:14px;padding:10px 12px;border:1px solid #cde8dc;border-radius:12px;background:#f0faf5;color:#166548;font-size:11px;font-weight:800;letter-spacing:.07em}
+    .connection-dot{width:8px;height:8px;border-radius:50%;background:#20a36b;box-shadow:0 0 0 4px rgba(32,163,107,.12);flex:none}
+    .help{font-size:10px;color:#8a98a8;margin:7px 1px 0}
+    .entry-prompt{margin-top:15px;border:1px dashed #cbd8e4;background:#f8fbfd;border-radius:14px;padding:18px;text-align:center;color:#78889a;font-size:12px}
+    .entry-card{margin-top:15px;border:1px solid #dce8ef;border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#fbfefe,#fff)}
+    .entry-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid #eaf0f4;background:#f7fbfb}
+    .product-name{font-size:14px;font-weight:950;color:var(--navy);letter-spacing:.3px}
+    .product-weight{font-size:10px;color:#617789;font-weight:800;background:#eaf2f6;border-radius:999px;padding:5px 9px}
+    .entry-body{padding:16px}
+    .entry-targets{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px}
+    .target-box{padding:10px 12px;border:1px solid #e6edf2;border-radius:12px;background:#fff}
+    .target-label{font-size:9px;color:#8a98a8;text-transform:uppercase;letter-spacing:.8px;font-weight:900}
+    .target-value{font-size:15px;color:#30475d;font-weight:900;margin-top:3px;font-variant-numeric:tabular-nums}
+    .actual-label{font-size:11px;font-weight:900;color:#354e64;margin-bottom:7px}
+    .actual-input{font-size:23px!important;font-weight:900!important;letter-spacing:.2px;min-height:58px!important;border:2px solid #b9d9d4!important;background:#fbfffe!important;padding:12px 14px!important}
+    .actual-input:focus{border-color:#0f9b8e!important;box-shadow:0 0 0 4px #0f9b8e18!important}
+    .calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+    .calc-box{border-radius:12px;padding:11px 12px;background:#edf7f7;border:1px solid #d8eeee}
+    .calc-box:last-child{background:#f0f5ff;border-color:#dfe9ff}
+    .calc-label{display:block;font-size:9px;text-transform:uppercase;letter-spacing:.8px;color:#6f8990;font-weight:900}
+    .calc-value{display:block;font-size:17px;font-weight:950;color:#087d72;margin-top:3px;font-variant-numeric:tabular-nums}
+    .calc-box:last-child .calc-value{color:#245bb5}
+    .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+    button{border:0;border-radius:12px;padding:12px 16px;min-height:45px;font-size:12px;font-weight:900;cursor:pointer;transition:transform .15s,filter .15s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+    button:hover{filter:brightness(.97);transform:translateY(-1px)}
+    button:active{transform:translateY(0)}
+    button:disabled{opacity:.55;cursor:wait;transform:none}
+    .primary{background:linear-gradient(135deg,#176b83,#0f9b8e);color:#fff;box-shadow:0 6px 15px #0f9b8e25}
+    .secondary{background:#edf2f7;color:#344a60}
+    .excel{background:#137547;color:#fff}
+    .print{background:#edf2f7;color:#344a60}
+    .status{font-size:11px;line-height:1.5;margin-top:12px;color:var(--muted);min-height:17px}
+    .status.ok{color:var(--green)}.status.err{color:var(--red)}
+    .date-chip{font-size:10px;color:#416178;background:#edf6f7;border:1px solid #dcebed;padding:7px 10px;border-radius:999px;font-weight:900;white-space:nowrap}
+    .summary-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px}
+    table{width:100%;border-collapse:separate;border-spacing:0;min-width:790px;background:#fff}
+    th{background:#f2f6f9;color:#607184;font-size:10px;text-align:right;padding:12px 11px;white-space:nowrap;font-weight:900;letter-spacing:.35px;text-transform:uppercase}
+    thead .group-head th{background:#193954;color:#fff;text-align:center;font-size:9px;letter-spacing:1px;padding:11px 12px}
+    thead .group-head th:first-child{text-align:left;border-top-left-radius:11px}
+    thead .group-head .target-group{background:#285779}
+    thead .group-head .actual-group{background:#087f72}
+    thead tr:nth-child(2) th{background:#eef3f7;color:#50677c;text-align:right;font-size:9px}
+    thead tr:nth-child(2) th:nth-child(3),thead tr:nth-child(2) th:nth-child(4),thead tr:nth-child(2) th:nth-child(5){background:#edf8f5;color:#087f72}
+    th:first-child,td:first-child{text-align:left}
+    td{padding:13px 11px;border-top:1px solid #edf1f5;font-size:12px;text-align:right;white-space:nowrap;vertical-align:middle;font-variant-numeric:tabular-nums}
+    tbody tr:hover{background:#fbfdff}
+    td strong{color:var(--navy)}
+    .achievement{font-weight:950;color:var(--green)}
+    .empty-cell{color:#a0acb8}
+    .total-row td{background:#eff5f8;border-top:2px solid #d6e1e8;font-weight:950;color:var(--navy)}
+    .status-pill{display:inline-block;padding:5px 8px;border-radius:999px;background:#f0f3f6;color:#8090a0;font-size:9px;font-weight:950;letter-spacing:.4px}
+    .status-pill.done{background:var(--green-bg);color:var(--green)}
+    .mobile-summary{display:none}
+    .summary-card{border:1px solid var(--line);border-radius:14px;padding:13px;margin-top:10px;background:#fff}
+    .summary-card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:11px}
+    .summary-card-title{font-size:13px;font-weight:950;color:var(--navy)}
+    .summary-card-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .summary-section-label{grid-column:1/-1;margin-top:3px;padding-top:9px;border-top:1px solid #e9eef3;color:#8292a2;font-size:9px;font-weight:950;letter-spacing:1px;text-transform:uppercase}
+    .summary-section-label:first-child{border-top:0;padding-top:0;margin-top:0}
+    .summary-metric{min-width:0}
+    .summary-metric-label{font-size:9px;color:#8a98a8;font-weight:900;text-transform:uppercase;letter-spacing:.5px}
+    .summary-metric-value{font-size:13px;font-weight:850;color:#344a60;margin-top:2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+    .summary-metric-value.highlight{color:#0f846f}
+    .mobile-total{background:#eff5f8;border-color:#cddce4}
+    .mobile-total .summary-card-title,.mobile-total .summary-metric-value{color:var(--navy)}
+    .footnote{font-size:10px;color:#8a98a8;margin:12px 2px 0;line-height:1.55}
+    .footer{text-align:center;color:#94a2b0;font-size:10px;padding:0 10px 24px}
+    @media(min-width:740px){.hero{padding:26px 24px 84px}.content{padding-left:22px;padding-right:22px}.container{gap:18px}.form-grid{grid-template-columns:1fr 1fr}.panel{padding:23px}.kpi{padding:17px 19px}}
+    @media(max-width:650px){
+      .hero{padding:18px 16px 72px}.brandline{margin-bottom:21px}.brand{font-size:9px;letter-spacing:1.2px}.brand-mark{width:31px;height:31px}.project-tag{font-size:9px;padding:6px 8px}
+      .hero-sub{font-size:12px;max-width:330px}.content{padding:0 11px 28px;margin-top:-43px}.container{gap:12px}.kpis{gap:7px}.kpi{padding:11px 9px;border-radius:13px}.kpi-label{font-size:8px;letter-spacing:.4px;line-height:1.25;min-height:21px}.kpi-value{font-size:17px}.kpi-foot{font-size:8px}
+      .panel{padding:15px;border-radius:16px}.panel-head{margin-bottom:14px}.section-title{font-size:15px}.hint{font-size:11px}.form-grid{grid-template-columns:1fr;gap:11px}
+      input[type=date],select{min-height:50px}.entry-body{padding:13px}.entry-card-top{padding:12px 13px}.entry-targets{gap:8px}.target-value{font-size:14px}.actions{gap:8px}.actions button{flex:1 1 calc(50% - 8px);padding:11px 10px;font-size:11px}.summary-table-wrap{display:none}.mobile-summary{display:block}.date-chip{font-size:9px;padding:6px 8px}.footnote{font-size:9px}
+    }
+    @media(max-width:360px){.kpi-value{font-size:15px}.project-tag{font-size:8px}.hero-sub{max-width:280px}.entry-targets,.calc-grid{gap:7px}.target-box,.calc-box{padding:9px}.summary-card{padding:11px}}
+    @media print{body{background:#fff}.hero{padding:12px;background:#fff;color:#000}.eyebrow,.hero-sub{color:#444}.content{margin:0;padding:10px}.kpis{box-shadow:none}.panel{box-shadow:none;break-inside:avoid}.entry-panel,.actions,.status,.secure-settings,.footer{display:none!important}.summary-table-wrap{display:block!important;overflow:visible}.mobile-summary{display:none!important}table{min-width:0}th,td{font-size:9px;padding:7px}.panel{border:0;padding:8px}}
+
+    /* Rekap table: light grouped header inspired by the supplied reference */
+    .summary-panel .panel-head{align-items:center;margin-bottom:22px}
+    .summary-panel .section-index{width:42px;height:42px;flex-basis:42px;border-radius:14px;font-size:14px;background:#eaf0f8;color:#24446b}
+    .summary-panel .section-title{font-size:21px;letter-spacing:-.55px;color:#17283b;margin-bottom:5px}
+    .summary-panel .hint{font-size:13px;color:#6c7785}
+    .summary-panel .date-chip{display:flex;align-items:center;gap:9px;border:1px solid #d4dbe3;background:#fff;color:#303b49;padding:10px 14px;border-radius:999px;font-size:12px;font-weight:800;box-shadow:0 1px 2px rgba(16,36,59,.04)}
+    .summary-panel .date-chip:before{content:"▦";font-size:16px;color:#617184;line-height:1}
+    .summary-table-wrap{overflow-x:auto;border:1px solid #dbe2e9;border-radius:16px;background:#fff;box-shadow:0 2px 5px rgba(16,36,59,.055)}
+    #summaryTable{width:100%;min-width:900px;table-layout:fixed;border-collapse:separate;border-spacing:0;background:#fff}
+    #summaryTable th{padding:15px 10px;border-bottom:1px solid #d8e0e8;color:#303d4b;font-size:11px;letter-spacing:.55px;font-weight:900;text-align:center;white-space:normal;vertical-align:middle}
+    #summaryTable thead .group-head th{background:#edf2f8;color:#293e5b;font-size:11px;letter-spacing:1px;padding:17px 12px;border-bottom:1px solid #d7e0e9}
+    #summaryTable thead .group-head th:first-child{text-align:left;padding-left:18px;background:#edf2f8;color:#303d4b}
+    #summaryTable thead .group-head .target-group{background:#e9eff8;color:#294566}
+    #summaryTable thead .group-head .actual-group{background:#deebff;color:#294f7b}
+    #summaryTable thead tr:nth-child(2) th{height:76px;background:#f2f5f8;color:#303d4b;font-size:10px;line-height:1.45;padding:14px 9px;border-bottom:2px solid #d5dde6}
+    #summaryTable thead tr:nth-child(2) th:nth-child(1),#summaryTable thead tr:nth-child(2) th:nth-child(2){background:#f2f5f8;color:#303d4b}
+    #summaryTable thead tr:nth-child(2) th:nth-child(n+3){background:#eef7f8;color:#315d91}
+    #summaryTable th:first-child,#summaryTable td:first-child{text-align:left}
+    #summaryTable th:last-child,#summaryTable td:last-child{text-align:center}
+    #summaryTable tbody td{padding:20px 12px;border-top:0;border-bottom:1px solid #e5e9ee;font-size:14px;color:#38424c;white-space:nowrap}
+    #summaryTable tbody td:first-child{padding-left:18px;font-size:15px;font-weight:650;color:#182331}
+    #summaryTable tbody tr:hover td{background:#fbfdff}
+    #summaryTable .achievement{color:#19734b;font-weight:900}
+    #summaryTable .empty-cell{color:#9aa4ae}
+    #summaryTable tfoot .total-row td{padding:19px 12px;background:#f1f6f9;border-top:2px solid #d9e3ea;border-bottom:0;color:#182638;font-size:14px;font-weight:950}
+    #summaryTable tfoot .total-row td:first-child{padding-left:18px}
+    #summaryTable .status-pill{padding:7px 11px;background:#eef2f5;color:#76818d;font-size:10px;letter-spacing:.35px}
+    #summaryTable .status-pill.done{background:#e7f6ed;color:#187447}
+    @media(max-width:650px){
+      .summary-panel .panel-head{align-items:flex-start;gap:9px}
+      .summary-panel .section-index{width:34px;height:34px;flex-basis:34px;border-radius:11px;font-size:12px}
+      .summary-panel .section-title{font-size:15px;letter-spacing:-.3px}
+      .summary-panel .hint{font-size:11px}
+      .summary-panel .date-chip{font-size:9px;padding:6px 8px;gap:5px}
+      .summary-panel .date-chip:before{font-size:12px}
+    }
+  
+
+    /* Soft light theme: clean near-white background with subtle cool accents */
+    :root{
+      --bg:#fafbfd;
+      --card:#ffffff;
+      --line:#e8edf2;
+      --muted:#778596;
+      --ink:#263548;
+      --navy:#243b53;
+      --navy2:#405b73;
+      --shadow:0 8px 24px rgba(47,67,88,.045);
+    }
+    body{background:#fafbfd;color:#263548}
+    .hero{
+      color:#26384c;
+      background:linear-gradient(125deg,#fcfdff 0%,#f7fafe 54%,#f3fbf9 100%);
+      border-bottom:1px solid #edf1f5;
+    }
+    .hero:before,.hero:after{border-color:rgba(100,130,155,.09)}
+    .brand{color:#718196}
+    .brand-mark{
+      background:linear-gradient(145deg,#dceafb,#dff4ee);
+      color:#2f6680;
+      box-shadow:0 4px 12px rgba(72,111,140,.09);
+    }
+    .project-tag{
+      border:1px solid #e1e9ef;
+      background:rgba(255,255,255,.82);
+      color:#607286;
+      box-shadow:0 2px 6px rgba(48,69,91,.025);
+    }
+    .eyebrow{color:#5b9b91}
+    h1{color:#263b52}
+    .hero-sub{color:#718095}
+    .hero-sub strong{color:#38546b}
+    .content{background:transparent}
+    .kpi,.panel{background:#fff;border-color:#e9eef3;box-shadow:0 8px 24px rgba(45,65,86,.045)}
+    .kpi.accent{background:linear-gradient(145deg,#f0faf7,#ffffff);border-color:#deeee9}
+    .entry-card{background:linear-gradient(180deg,#fcfefe,#fff);border-color:#e3ebef}
+    .entry-card-top{background:#f8fbfb}
+    .entry-prompt{background:#fbfcfe;border-color:#dce5ed}
+    .connection-note{background:#f4faf7;border-color:#e0eee6;color:#47745e}
+    .summary-table-wrap{background:#fff;border-color:#e6ecf1;box-shadow:0 3px 10px rgba(50,70,90,.035)}
+    #summaryTable{background:#fff}
+    #summaryTable thead .group-head th{background:#f2f5f9}
+    #summaryTable thead .group-head .target-group{background:#edf2f8}
+    #summaryTable thead .group-head .actual-group{background:#eaf2fc}
+    #summaryTable thead tr:nth-child(2) th{background:#f7f9fb}
+    #summaryTable thead tr:nth-child(2) th:nth-child(n+3){background:#f1f7f8}
+    #summaryTable tbody tr:hover td{background:#fbfdff}
+    #summaryTable tfoot .total-row td{background:#f5f8fa;border-top-color:#e3eaf0}
+    .summary-card{background:#fff;border-color:#e8edf2}
+    .mobile-total{background:#f5f8fa;border-color:#e1e9ef}
+    .date-chip{background:#fff;border-color:#e6ecf1}
+    .footer{color:#a1acb8}
+
+
+    .menu-tabs{display:flex;gap:9px;padding:5px;background:#eef3f7;border:1px solid #e3eaf0;border-radius:15px;width:max-content;max-width:100%;margin:0 0 2px}
+    .menu-tab{min-height:42px;padding:10px 19px;border-radius:11px;background:transparent;color:#627386;font-size:12px}
+    .menu-tab.active{background:#fff;color:#244b70;box-shadow:0 2px 8px rgba(40,65,90,.09)}
+    .view[hidden]{display:none!important}
+    .history-table-wrap{overflow-x:auto;border:1px solid #e5ebf0;border-radius:13px}
+    #historyTable{width:100%;min-width:720px;border-collapse:collapse}
+    #historyTable th{background:#f2f6f9;color:#52677b;text-align:right;padding:12px;font-size:10px}
+    #historyTable th:first-child,#historyTable td:first-child{text-align:left}
+    #historyTable td{padding:13px 12px;border-bottom:1px solid #edf1f4;text-align:right;font-size:12px}
+    #historyTable tfoot td{font-weight:900;background:#f5f8fa}
+    .report-tools{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:15px}
+    .report-tools>div{min-width:170px;flex:1}
+    .history-empty{padding:22px;text-align:center;color:#8190a0;background:#fafcfd;border:1px dashed #dce5ed;border-radius:12px;font-size:12px}
+    @media(max-width:650px){.menu-tabs{width:100%}.menu-tab{flex:1;padding:10px 12px}.report-tools>div{min-width:130px}}
+
+    /* Halaman pembuka: pengguna memilih Entry Data atau Report sebelum masuk. */
+    .home-screen{padding:30px 4px 22px;min-height:64vh;display:flex;flex-direction:column;justify-content:center;gap:26px}
+    .home-heading{text-align:center;max-width:620px;margin:0 auto}
+    .home-kicker{display:inline-flex;align-items:center;border:1px solid #dcebe8;background:#f0f8f6;color:#54877f;border-radius:999px;padding:6px 11px;font-size:9px;font-weight:900;letter-spacing:1.5px}
+    .home-heading h1{font-size:clamp(27px,4vw,38px);color:#263b52;margin:13px 0 6px;letter-spacing:-1px;max-width:none}
+    .home-heading p{font-size:13px;color:#7a8795;margin:0}
+    .home-choice-grid{width:min(850px,100%);margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+    .home-choice{position:relative;display:flex;align-items:flex-start;gap:16px;min-height:205px;text-align:left;padding:25px 22px;border:1px solid #e4ebf0;border-radius:22px;background:linear-gradient(145deg,#fff 0%,#fbfdff 100%);box-shadow:0 10px 28px rgba(45,65,86,.055);color:#26384c;overflow:hidden}
+    .home-choice:after{content:"";position:absolute;width:160px;height:160px;border-radius:50%;right:-70px;bottom:-90px;background:#eaf3fb;opacity:.65;pointer-events:none}
+    .home-choice.report-choice:after{background:#e8f6f1}
+    .home-choice:hover{border-color:#cbdbe7;box-shadow:0 14px 32px rgba(45,65,86,.09);transform:translateY(-2px)}
+    .home-choice-icon{display:grid;place-items:center;width:50px;height:50px;flex:0 0 50px;border-radius:16px;background:#edf4fb;color:#416b91;font-size:25px;font-weight:800}
+    .report-choice .home-choice-icon{background:#edf8f4;color:#34816d}
+    .home-choice-content{display:flex;flex-direction:column;align-items:flex-start;gap:8px;position:relative;z-index:1;min-width:0}
+    .home-choice-content strong{font-size:17px;letter-spacing:.35px;color:#263b52;font-weight:950}
+    .home-choice-content small{font-size:12px;line-height:1.65;color:#788697;font-weight:500;max-width:260px}
+    .home-choice-content em{font-style:normal;font-size:11px;font-weight:900;color:#3f6d91;margin-top:7px}
+    .report-choice .home-choice-content em{color:#32816d}
+    .home-choice-content em b{font-size:17px;margin-left:5px;vertical-align:-1px}
+    .home-choice-number{position:absolute;right:17px;top:14px;font-size:10px;font-weight:900;color:#b6c3cf;letter-spacing:1px}
+    .view-toolbar{display:flex;justify-content:flex-start;margin:0 0 13px}
+    .back-menu{min-height:38px;padding:8px 12px;border-radius:10px;font-size:11px}
+    @media(max-width:650px){.home-screen{padding:25px 1px 16px;min-height:68vh;gap:23px}.home-choice-grid{grid-template-columns:1fr;gap:12px}.home-choice{min-height:154px;padding:19px 17px;border-radius:18px;gap:13px}.home-choice-icon{width:44px;height:44px;flex-basis:44px;border-radius:14px;font-size:22px}.home-choice-content strong{font-size:15px}.home-choice-content small{font-size:11px}.home-heading h1{font-size:28px}.view-toolbar{margin-bottom:11px}}
+
+    /* Header hero dihilangkan; konten dimulai rapi dari bagian atas. */
+    body>.content{margin-top:0;padding-top:20px}
+    @media(max-width:650px){body>.content{margin-top:0;padding-top:12px}}
+  </style>
+</head>
+<body>
+
+  <main class="content">
+    <div class="container">
+      <section id="homeView" class="view home-screen" aria-labelledby="homeTitle">
+        <div class="home-heading">
+          <span class="home-kicker">BALI PROJECT</span>
+          <h1 id="homeTitle">Pilih Menu</h1>
+          <p>Silakan pilih aktivitas yang ingin dibuka.</p>
+        </div>
+        <div class="home-choice-grid">
+          <button type="button" class="home-choice entry-choice" data-open-view="entryView">
+            <span class="home-choice-icon" aria-hidden="true">✎</span>
+            <span class="home-choice-content">
+              <strong>ENTRY DATA</strong>
+              <small>Input realisasi packing harian dalam Jumbo Bag (JB) untuk produk Mipro, D3, dan K2.</small>
+              <em>Buka Entry Data <b aria-hidden="true">→</b></em>
+            </span>
+            <span class="home-choice-number">01</span>
+          </button>
+          <button type="button" class="home-choice report-choice" data-open-view="reportView">
+            <span class="home-choice-icon" aria-hidden="true">▥</span>
+            <span class="home-choice-content">
+              <strong>REPORT</strong>
+              <small>Lihat rekap target dan hasil packing, laporan harian, achievement, serta unduh Excel.</small>
+              <em>Buka Report <b aria-hidden="true">→</b></em>
+            </span>
+            <span class="home-choice-number">02</span>
+          </button>
+        </div>
+      </section>
+      <div id="entryView" class="view" hidden>
+      <div class="view-toolbar"><button type="button" class="back-menu secondary" data-open-view="homeView">← Kembali ke Menu</button></div>
+      <section class="kpis" aria-label="Ringkasan pencapaian">
+        <div class="kpi"><div class="kpi-label">Target Repack</div><div class="kpi-value" id="kpiTarget">3.000</div><div class="kpi-foot">Ton · Mipro, D3, K2</div></div>
+        <div class="kpi"><div class="kpi-label">Actual Total</div><div class="kpi-value" id="kpiActual">—</div><div class="kpi-foot">Ton terealisasi</div></div>
+        <div class="kpi accent"><div class="kpi-label">Achievement</div><div class="kpi-value" id="kpiAchievement">—</div><div class="kpi-foot">Actual dibanding target</div></div>
+      </section>
+
+      <section class="panel entry-panel">
+        <div class="panel-head">
+          <div class="head-left"><span class="section-index">01</span><div><h2 class="section-title">Data Entry Actual</h2><p class="hint">Pilih tanggal dan produk, lalu masukkan realisasi dalam Jumbo Bag (JB).</p></div></div>
+        </div>
+        <div class="form-grid">
+          <div><label for="tanggal">TANGGAL LAPORAN</label><input id="tanggal" type="date" required></div>
+          <div><label for="produk">PILIH PRODUK</label><select id="produk"><option value="">Pilih produk...</option><option value="Mipro">Mipro</option><option value="D3">D3</option><option value="K2">K2</option></select></div>
+        </div>
+        <div class="connection-note"><span class="connection-dot"></span> DATABASE GOOGLE SHEETS · 1 JB = 2 TON</div>
+
+        <div id="entryEmpty" class="entry-prompt">Pilih produk di atas untuk menampilkan form input Actual.</div>
+        <div id="entryWrap" hidden></div>
+        <div class="actions">
+          <button id="loadBtn" class="secondary" type="button"><span>↻</span> Muat Data</button>
+          <button id="saveBtn" class="primary" type="button"><span>✓</span> Simpan Actual</button>
+        </div>
+        <div id="status" class="status" role="status" aria-live="polite">Siap untuk input data.</div>
+      </section>
+
+      </div>
+      <div id="reportView" class="view" hidden>
+      <div class="view-toolbar"><button type="button" class="back-menu secondary" data-open-view="homeView">← Kembali ke Menu</button></div>
+      <section class="kpis" aria-label="Ringkasan laporan"><div class="kpi"><div class="kpi-label">Target Repack</div><div class="kpi-value">3.000</div><div class="kpi-foot">Ton · Mipro, D3, K2</div></div><div class="kpi"><div class="kpi-label">Actual Total</div><div class="kpi-value" id="reportKpiActual">—</div><div class="kpi-foot">Ton terealisasi pada tanggal terpilih</div></div><div class="kpi accent"><div class="kpi-label">Achievement</div><div class="kpi-value" id="reportKpiAchievement">—</div><div class="kpi-foot">Actual dibanding target</div></div></section>
+      <section class="panel summary-panel">
+        <div class="panel-head">
+          <div class="head-left"><span class="section-index">02</span><div><h2 class="section-title">Rekap Target & Hasil Packing</h2><p class="hint">Perbandingan target repack dalam Zak/Ton dengan hasil packing dalam JB, Zak, dan Ton.</p></div></div>
+          <div id="dateLabel" class="date-chip">-</div>
+        </div>
+        <div class="summary-table-wrap">
+          <table id="summaryTable" aria-label="Rekap actual harian">
+            <colgroup>
+              <col style="width:12%"><col style="width:11.5%"><col style="width:10.5%">
+              <col style="width:11%"><col style="width:11%"><col style="width:11%">
+              <col style="width:18%"><col style="width:15%">
+            </colgroup>
+            <thead>
+              <tr class="group-head"><th rowspan="2">Produk</th><th colspan="2" class="target-group">TARGET REPACK</th><th colspan="3" class="actual-group">HASIL PACKING</th><th rowspan="2">Achievement</th><th rowspan="2">Status</th></tr>
+              <tr><th>Target<br>Zak</th><th>Target<br>Ton</th><th>Actual<br>JB</th><th>Actual<br>Zak</th><th>Actual<br>Ton</th></tr>
+            </thead>
+            <tbody id="summaryBody"></tbody><tfoot id="summaryFoot"></tfoot>
+          </table>
+        </div>
+        <div id="mobileSummary" class="mobile-summary" aria-label="Rekap actual produk untuk mobile"></div>
+        <div class="actions">
+          <button id="excelBtn" class="excel" type="button"><span>↓</span> Unduh Excel</button>
+          <button id="printBtn" class="print" type="button"><span>▤</span> Cetak Rekap</button>
+        </div>
+        <p class="footnote">Target repack ditetapkan dalam Zak dan Ton. Hasil packing dicatat terpisah dalam JB; Actual Ton = Actual JB × 2. Actual Zak merupakan ekuivalen tonase dalam satuan zak (Mipro/D3 40 kg; K2 25 kg). Total Achievement = Total Actual Ton ÷ Total Target Ton × 100%.</p>
+      </section>
+      <section class="panel" id="dailyReportPanel">
+        <div class="panel-head"><div class="head-left"><span class="section-index">03</span><div><h2 class="section-title">Rekap Harian</h2><p class="hint">Ringkasan hasil packing per tanggal berdasarkan data Google Sheets.</p></div></div></div>
+        <div class="report-tools"><div><label for="reportFrom">DARI TANGGAL</label><input id="reportFrom" type="date"></div><div><label for="reportTo">SAMPAI TANGGAL</label><input id="reportTo" type="date"></div><button id="historyLoadBtn" class="primary" type="button">↻ Tampilkan Rekap</button></div>
+        <div id="historyStatus" class="status">Pilih rentang tanggal lalu tampilkan rekap.</div>
+        <div class="history-table-wrap"><table id="historyTable"><thead><tr><th>Tanggal</th><th>Actual JB</th><th>Actual Zak</th><th>Actual Ton</th><th>Achievement</th><th>Status</th></tr></thead><tbody id="historyBody"><tr><td colspan="6" class="history-empty">Belum ada rekap yang dimuat.</td></tr></tbody><tfoot id="historyFoot"></tfoot></table></div>
+      </section>
+      </div>
+      <div class="footer">POWERED BY ABI HABUDIN · BALI PROJECT · MONITORING PACKING MI KE JB</div>
+    </div>
+  </main>
+
+<script>
+(() => {
+  'use strict';
+  const ENDPOINT = 'https://script.google.com/macros/s/AKfycbyXohUw0ebITrN2-0TdR37eMAF7-85dBQsz46FPsMjqo-2FqRlULaApU4XAT9v70EST/exec';
+  const JB_TO_TON = 2;
+  const PRODUCTS = {
+    Mipro:{targetTon:2688,weightKg:40},
+    D3:{targetTon:160,weightKg:40},
+    K2:{targetTon:152,weightKg:25}
+  };
+  const dateEl=document.getElementById('tanggal');
+  const productEl=document.getElementById('produk');
+  const entryWrap=document.getElementById('entryWrap');
+  const entryEmpty=document.getElementById('entryEmpty');
+  const summaryBody=document.getElementById('summaryBody');
+  const summaryFoot=document.getElementById('summaryFoot');
+  const mobileSummary=document.getElementById('mobileSummary');
+  const statusEl=document.getElementById('status');
+  const saveBtn=document.getElementById('saveBtn');
+  const loadBtn=document.getElementById('loadBtn');
+  const excelBtn=document.getElementById('excelBtn');
+  const fmt=(n,d=0)=>new Intl.NumberFormat('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d}).format(n);
+  const localNow=new Date();
+  dateEl.value=new Date(localNow.getTime()-localNow.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  const actualByProduct={Mipro:null,D3:null,K2:null};
+
+  function setStatus(message,type=''){
+    statusEl.textContent=message;
+    statusEl.className='status'+(type?' '+type:'');
+  }
+  function calc(product,actualJB){
+    const p=PRODUCTS[product];
+    const ton=actualJB*JB_TO_TON;
+    const zak=ton*1000/p.weightKg;
+    return {ton,zak,achievement:p.targetTon?ton/p.targetTon*100:0};
+  }
+  function dateDisplay(){
+    if(!dateEl.value)return '-';
+    const [y,m,d]=dateEl.value.split('-');
+    return `${d}/${m}/${y}`;
+  }
+  function renderSummary(){
+    document.getElementById('dateLabel').textContent=dateDisplay();
+    let totalTargetZak=0,totalTargetTon=0,totalActualJB=0,totalActualZak=0,totalActualTon=0,hasAny=false;
+    const rows=Object.entries(PRODUCTS).map(([name,p])=>{
+      const raw=actualByProduct[name];
+      const has=raw!==null && Number.isFinite(raw);
+      const actualJB=has?raw:0;
+      const result=calc(name,actualJB);
+      const targetZak=p.targetTon*1000/p.weightKg;
+      totalTargetZak+=targetZak;totalTargetTon+=p.targetTon;
+      totalActualJB+=actualJB;totalActualZak+=result.zak;totalActualTon+=result.ton;hasAny=hasAny||has;
+      const achievement=has?fmt(result.achievement,1)+'%':'—';
+      const status=has?'<span class="status-pill done">TERCATAT</span>':'<span class="status-pill">BELUM INPUT</span>';
+      return {
+        name,targetZak,targetTon:p.targetTon,
+        actualJB:has?fmt(actualJB):'—',actualZak:has?fmt(result.zak):'—',actualTon:has?fmt(result.ton,2):'—',achievement,status,
+        has,actualJBRaw:actualJB,actualZakRaw:result.zak,actualTonRaw:result.ton,achievementRaw:result.achievement
+      };
+    });
+    const totalAchievement=totalTargetTon?totalActualTon/totalTargetTon*100:0;
+    summaryBody.innerHTML=rows.map(r=>`<tr>
+      <td><strong>${r.name}</strong></td><td>${fmt(r.targetZak)}</td><td>${fmt(r.targetTon)}</td>
+      <td class="${r.has?'':'empty-cell'}">${r.actualJB}</td><td class="${r.has?'':'empty-cell'}">${r.actualZak}</td><td class="${r.has?'':'empty-cell'}">${r.actualTon}</td>
+      <td class="${r.has?'achievement':'empty-cell'}">${r.achievement}</td><td>${r.status}</td>
+    </tr>`).join('');
+    summaryFoot.innerHTML=`<tr class="total-row"><td>TOTAL</td><td>${fmt(totalTargetZak)}</td><td>${fmt(totalTargetTon)}</td>
+      <td>${hasAny?fmt(totalActualJB):'—'}</td><td>${hasAny?fmt(totalActualZak):'—'}</td><td>${hasAny?fmt(totalActualTon,2):'—'}</td>
+      <td class="achievement">${hasAny?fmt(totalAchievement,1)+'%':'—'}</td><td>${hasAny?'<span class="status-pill done">REKAP</span>':'<span class="status-pill">KOSONG</span>'}</td></tr>`;
+
+    mobileSummary.innerHTML=rows.map(r=>`<article class="summary-card">
+      <div class="summary-card-head"><span class="summary-card-title">${r.name}</span>${r.status}</div>
+      <div class="summary-card-grid">
+        <div class="summary-section-label">Target Repack</div>
+        <div class="summary-metric"><div class="summary-metric-label">Target Zak</div><div class="summary-metric-value">${fmt(r.targetZak)}</div></div>
+        <div class="summary-metric"><div class="summary-metric-label">Target Ton</div><div class="summary-metric-value">${fmt(r.targetTon)}</div></div>
+        <div class="summary-section-label">Hasil Packing</div>
+        <div class="summary-metric"><div class="summary-metric-label">Actual JB</div><div class="summary-metric-value">${r.actualJB}</div></div>
+        <div class="summary-metric"><div class="summary-metric-label">Actual Zak*</div><div class="summary-metric-value">${r.actualZak}</div></div>
+        <div class="summary-metric"><div class="summary-metric-label">Actual Ton</div><div class="summary-metric-value">${r.actualTon}</div></div>
+        <div class="summary-metric"><div class="summary-metric-label">Konversi</div><div class="summary-metric-value">1 JB = ${fmt(JB_TO_TON)} Ton</div></div>
+        <div class="summary-section-label">Kinerja</div>
+        <div class="summary-metric"><div class="summary-metric-label">Achievement</div><div class="summary-metric-value highlight">${r.achievement}</div></div>
+      </div></article>`).join('')+`<article class="summary-card mobile-total">
+      <div class="summary-card-head"><span class="summary-card-title">TOTAL REKAP</span><span class="status-pill ${hasAny?'done':''}">${hasAny?'REKAP':'KOSONG'}</span></div>
+      <div class="summary-card-grid">
+        <div class="summary-section-label">Target Repack</div>
+        <div class="summary-metric"><div class="summary-metric-label">Target Zak</div><div class="summary-metric-value">${fmt(totalTargetZak)}</div></div>
+        <div class="summary-metric"><div class="summary-metric-label">Target Ton</div><div class="summary-metric-value">${fmt(totalTargetTon)}</div></div>
+        <div class="summary-section-label">Hasil Packing</div>
+        <div class="summary-metric"><div class="summary-metric-label">Actual JB</div><div class="summary-metric-value">${hasAny?fmt(totalActualJB):'—'}</div></div>
+        <div class="summary-metric"><div class="summary-metric-label">Actual Zak*</div><div class="summary-metric-value">${hasAny?fmt(totalActualZak):'—'}</div></div>
+        <div class="summary-metric"><div class="summary-metric-label">Actual Ton</div><div class="summary-metric-value">${hasAny?fmt(totalActualTon,2):'—'}</div></div>
+        <div class="summary-section-label">Kinerja</div>
+        <div class="summary-metric"><div class="summary-metric-label">Achievement Total</div><div class="summary-metric-value highlight">${hasAny?fmt(totalAchievement,1)+'%':'—'}</div></div>
+      </div></article>`;
+
+    document.getElementById('kpiTarget').textContent=fmt(totalTargetTon);
+    document.getElementById('kpiActual').textContent=hasAny?fmt(totalActualTon,2):'—';
+    document.getElementById('kpiAchievement').textContent=hasAny?fmt(totalAchievement,1)+'%':'—';
+    document.getElementById('reportKpiActual').textContent=hasAny?fmt(totalActualTon,2):'—';
+    document.getElementById('reportKpiAchievement').textContent=hasAny?fmt(totalAchievement,1)+'%':'—';
+  }
+  function renderEntry(){
+    const product=productEl.value;
+    if(!product){entryWrap.hidden=true;entryEmpty.hidden=false;entryWrap.innerHTML='';return;}
+    entryEmpty.hidden=true;entryWrap.hidden=false;
+    const p=PRODUCTS[product];
+    const entered=actualByProduct[product];
+    const shown=entered===null?'':String(entered);
+    const result=calc(product,entered===null?0:entered);
+    const targetZak=p.targetTon*1000/p.weightKg;
+    entryWrap.innerHTML=`<div class="entry-card">
+      <div class="entry-card-top"><span class="product-name">INPUT ACTUAL · ${product.toUpperCase()}</span><span class="product-weight">1 JB = ${fmt(JB_TO_TON)} TON</span></div>
+      <div class="entry-body">
+        <div class="entry-targets">
+          <div class="target-box"><div class="target-label">Target Repack · Zak</div><div class="target-value">${fmt(targetZak)} Zak</div></div>
+          <div class="target-box"><div class="target-label">Target Repack · Ton</div><div class="target-value">${fmt(p.targetTon)} Ton</div></div>
+        </div>
+        <label class="actual-label" for="actualJB">ACTUAL PACKING (JB)</label>
+        <input id="actualJB" class="actual-input" type="number" min="0" step="1" inputmode="numeric" placeholder="Masukkan jumlah JB" value="${shown}" aria-label="Actual JB ${product}">
+        <div class="calc-grid">
+          <div class="calc-box"><span class="calc-label">Actual Ton</span><strong id="entryTon" class="calc-value">${fmt(result.ton,2)} Ton</strong></div>
+          <div class="calc-box"><span class="calc-label">Achievement</span><strong id="entryAchievement" class="calc-value">${fmt(result.achievement,1)}%</strong></div>
+        </div>
+      </div></div>`;
+    document.getElementById('actualJB').addEventListener('input',event=>{
+      const raw=event.target.value.trim();
+      actualByProduct[product]=raw===''?null:Number(raw);
+      const value=actualByProduct[product]===null?0:actualByProduct[product];
+      const current=calc(product,value);
+      document.getElementById('entryTon').textContent=fmt(current.ton,2)+' Ton';
+      document.getElementById('entryAchievement').textContent=fmt(current.achievement,1)+'%';
+      renderSummary();
+    });
+  }
+  function renderAll(){renderEntry();renderSummary();}
+  function jsonp(params,timeoutMs=18000){
+    return new Promise((resolve,reject)=>{
+      let url;
+      try{url=new URL(ENDPOINT);}catch{reject(new Error('URL Apps Script tidak valid.'));return;}
+      const callback='__actualCallback_'+Date.now()+'_'+Math.random().toString(36).slice(2);
+      let done=false;
+      const script=document.createElement('script');
+      const timer=setTimeout(()=>finish(new Error('Waktu tunggu habis. Periksa deployment Apps Script.')),timeoutMs);
+      function finish(error,data){if(done)return;done=true;clearTimeout(timer);delete window[callback];script.remove();error?reject(error):resolve(data);}
+      window[callback]=data=>finish(null,data);
+      Object.entries({...params,callback}).forEach(([k,v])=>url.searchParams.set(k,String(v)));
+      script.src=url.toString();
+      script.onerror=()=>finish(new Error('Tidak dapat mengakses Apps Script. Pastikan deployment aktif dan akses Web App diizinkan.'));
+      document.head.appendChild(script);
+    });
+  }
+  async function loadHistory(){
+    const from=document.getElementById('reportFrom').value, to=document.getElementById('reportTo').value;
+    const body=document.getElementById('historyBody'), foot=document.getElementById('historyFoot'), status=document.getElementById('historyStatus');
+    if(!from||!to){status.textContent='Tanggal awal dan akhir wajib diisi.';status.className='status err';return;}
+    if(from>to){status.textContent='Tanggal awal tidak boleh melewati tanggal akhir.';status.className='status err';return;}
+    status.textContent='Mengambil rekap harian dari Google Sheets...';status.className='status';
+    try{
+      const result=await jsonp({action:'history',from,to});
+      if(!result||!result.ok)throw new Error(result?.message||'Gagal mengambil rekap harian.');
+      const rows=result.values||[];let sumJB=0,sumZak=0,sumTon=0,sumTarget=0;
+      if(!rows.length){body.innerHTML='<tr><td colspan="6" class="history-empty">Tidak ada data pada rentang tanggal ini.</td></tr>';foot.innerHTML='';}
+      else{
+        body.innerHTML=rows.map(r=>{sumJB+=Number(r.actualJB||0);sumZak+=Number(r.actualZak||0);sumTon+=Number(r.actualTon||0);sumTarget+=Number(r.targetTon||0);return `<tr><td>${r.dateDisplay}</td><td>${fmt(r.actualJB)}</td><td>${fmt(r.actualZak)}</td><td>${fmt(r.actualTon,2)}</td><td>${fmt(r.achievement,1)}%</td><td><span class="status-pill done">TERCATAT</span></td></tr>`;}).join('');
+        foot.innerHTML=`<tr><td>TOTAL PERIODE</td><td>${fmt(sumJB)}</td><td>${fmt(sumZak)}</td><td>${fmt(sumTon,2)}</td><td>${sumTarget?fmt(sumTon/sumTarget*100,1)+'%':'—'}</td><td>${rows.length} HARI</td></tr>`;
+      }
+      status.textContent=`Rekap berhasil dimuat: ${rows.length} tanggal.`;status.className='status ok';
+    }catch(err){status.textContent=err.message;status.className='status err';}
+  }
+  function switchView(id){document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==id);if(id==='reportView')loadHistory();window.scrollTo({top:0,behavior:'smooth'});}
+  function validate(){
+    const product=productEl.value;
+    if(!dateEl.value)throw new Error('Tanggal laporan wajib diisi.');
+    if(!product)throw new Error('Pilih produk terlebih dahulu.');
+    const input=document.getElementById('actualJB');
+    if(!input||input.value.trim()==='')throw new Error('Actual JB wajib diisi.');
+    if(!Number.isInteger(Number(input.value))||Number(input.value)<0)throw new Error('Actual JB harus bilangan bulat dan tidak boleh negatif.');
+    return {product,actualJB:Number(input.value)};
+  }
+  async function readCurrent(){
+    const result=await jsonp({action:'read',date:dateEl.value});
+    if(!result||!result.ok)throw new Error(result?.message||'Gagal membaca data dari Google Sheets.');
+    return result.values||[];
+  }
+  async function loadData(){
+    try{
+      loadBtn.disabled=true;saveBtn.disabled=true;setStatus('Mengambil data dari Google Sheets...');
+      const values=await readCurrent();
+      Object.keys(PRODUCTS).forEach(p=>{actualByProduct[p]=null;});
+      values.forEach(item=>{if(Object.prototype.hasOwnProperty.call(PRODUCTS,item.product))actualByProduct[item.product]=Number(item.actualJB??0);});
+      renderAll();
+      setStatus(values.length?'Data berhasil dimuat dari Google Sheets.':'Belum ada data pada tanggal ini. Silakan input Actual JB.','ok');
+    }catch(err){setStatus(err.message,'err');}
+    finally{loadBtn.disabled=false;saveBtn.disabled=false;}
+  }
+  async function saveData(){
+    try{
+      const {product,actualJB}=validate();
+      saveBtn.disabled=true;loadBtn.disabled=true;setStatus('Menyimpan Actual JB '+product+' ke Google Sheets...');
+      const existing=await readCurrent();
+      const merged={Mipro:null,D3:null,K2:null};
+      existing.forEach(item=>{if(Object.prototype.hasOwnProperty.call(PRODUCTS,item.product))merged[item.product]=Number(item.actualJB);});
+      Object.keys(PRODUCTS).forEach(name=>{if(actualByProduct[name]!==null)merged[name]=actualByProduct[name];});
+      merged[product]=actualJB;
+      const values=Object.keys(PRODUCTS).filter(name=>merged[name]!==null).map(name=>({product:name,targetTon:PRODUCTS[name].targetTon,actualJB:merged[name]}));
+      const payload={action:'save',date:dateEl.value,values};
+      await fetch(ENDPOINT,{method:'POST',mode:'no-cors',body:new URLSearchParams({payload:JSON.stringify(payload)})});
+      const check=await readCurrent();
+      const saved=new Map(check.map(item=>[item.product,Number(item.actualJB)]));
+      const confirmed=values.every(item=>saved.has(item.product)&&saved.get(item.product)===item.actualJB);
+      if(!confirmed)throw new Error('Data belum terkonfirmasi di spreadsheet. Periksa izin dan versi deployment Apps Script.');
+      Object.keys(PRODUCTS).forEach(name=>{actualByProduct[name]=merged[name];});
+      renderAll();
+      setStatus('Actual JB '+product+' berhasil disimpan dan diverifikasi di Google Sheets.','ok');
+    }catch(err){setStatus(err.message,'err');}
+    finally{saveBtn.disabled=false;loadBtn.disabled=false;}
+  }
+  function excelCell(value,type='String',style=''){return `<Cell${style?` ss:StyleID="${style}"`:''}><Data ss:Type="${type}">${xmlEscape(value)}</Data></Cell>`;}
+  function xmlEscape(value){return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');}
+  function downloadExcel(){
+    const lines=[];const titleDate=dateDisplay();
+    lines.push('<Row>'+excelCell('MONITORING PACKING MI KE JB - BALI PROJECT','String','title')+'</Row>');
+    lines.push('<Row>'+excelCell('Tanggal Laporan: '+titleDate,'String','subtitle')+'</Row>');
+    lines.push('<Row>'+excelCell('Konversi: 1 JB = '+JB_TO_TON+' Ton','String','subtitle')+'</Row>');
+    lines.push('<Row>'+excelCell('','String')+'</Row>');
+    const headers=['Produk','Target Repack Zak','Target Repack Ton','Actual Packing JB','Actual Zak (ekuivalen)' ,'Actual Ton','Achievement (%)','Status'];
+    lines.push('<Row>'+headers.map(h=>excelCell(h,'String','header')).join('')+'</Row>');
+    let tZak=0,tTon=0,aJB=0,aZak=0,aTon=0,hasAny=false;
+    Object.entries(PRODUCTS).forEach(([name,p])=>{
+      const raw=actualByProduct[name];const has=raw!==null&&Number.isFinite(raw);const ajb=has?raw:0;const result=calc(name,ajb);const targetZak=p.targetTon*1000/p.weightKg;
+      tZak+=targetZak;tTon+=p.targetTon;aJB+=ajb;aZak+=result.zak;aTon+=result.ton;hasAny=hasAny||has;
+      const row=[excelCell(name,'String','body'),excelCell(targetZak,'Number','num'),excelCell(p.targetTon,'Number','num'),
+        has?excelCell(ajb,'Number','num'):excelCell('','String'),has?excelCell(Number(result.zak.toFixed(0)),'Number','num'):excelCell('','String'),has?excelCell(Number(result.ton.toFixed(4)),'Number','num'):excelCell('','String'),
+        has?excelCell(Number(result.achievement.toFixed(2)),'Number','num'):excelCell('','String'),excelCell(has?'TERCATAT':'BELUM INPUT','String','body')];
+      lines.push('<Row>'+row.join('')+'</Row>');
+    });
+    lines.push('<Row>'+[excelCell('TOTAL','String','total'),excelCell(tZak,'Number','totalNum'),excelCell(tTon,'Number','totalNum'),
+      hasAny?excelCell(aJB,'Number','totalNum'):excelCell('','String','total'),hasAny?excelCell(aZak,'Number','totalNum'):excelCell('','String','total'),hasAny?excelCell(Number(aTon.toFixed(4)),'Number','totalNum'):excelCell('','String','total'),
+      hasAny?excelCell(Number((aTon/tTon*100).toFixed(2)),'Number','totalNum'):excelCell('','String','total'),excelCell(hasAny?'REKAP':'KOSONG','String','total')].join('')+'</Row>');
+    lines.push('<Row>'+excelCell('Catatan: Actual Ton = Actual JB x '+JB_TO_TON+'. Actual Zak = Actual Ton x 1.000 / berat zak (Mipro/D3 40 kg; K2 25 kg). Total Achievement = Total Actual Ton / Total Target Ton x 100%.','String','note')+'</Row>');
+    const xml=`<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet" xmlns:html="http://www.w3.org/TR/REC-html40"><Styles><Style ss:ID="Default" ss:Name="Normal"><Alignment ss:Vertical="Center"/><Font ss:FontName="Arial" ss:Size="10"/></Style><Style ss:ID="title"><Font ss:FontName="Arial" ss:Size="16" ss:Bold="1" ss:Color="#10243B"/><Alignment ss:Vertical="Center"/></Style><Style ss:ID="subtitle"><Font ss:FontName="Arial" ss:Size="10" ss:Color="#64748B"/></Style><Style ss:ID="header"><Font ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#193954" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/></Style><Style ss:ID="body"><Alignment ss:Vertical="Center"/></Style><Style ss:ID="num"><NumberFormat ss:Format="#,##0.00"/><Alignment ss:Horizontal="Right"/></Style><Style ss:ID="total"><Font ss:Bold="1" ss:Color="#10243B"/><Interior ss:Color="#E8F1F5" ss:Pattern="Solid"/></Style><Style ss:ID="totalNum"><Font ss:Bold="1" ss:Color="#10243B"/><Interior ss:Color="#E8F1F5" ss:Pattern="Solid"/><NumberFormat ss:Format="#,##0.00"/><Alignment ss:Horizontal="Right"/></Style><Style ss:ID="note"><Font ss:Italic="1" ss:Size="9" ss:Color="#64748B"/></Style></Styles><Worksheet ss:Name="Bali Project"><Table>${lines.join('')}</Table><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><FreezePanes/><FrozenNoSplit/><SplitHorizontal>5</SplitHorizontal><TopRowBottomPane>5</TopRowBottomPane><ActivePane>2</ActivePane></WorksheetOptions></Worksheet></Workbook>`;
+    const blob=new Blob(['\ufeff',xml],{type:'application/vnd.ms-excel;charset=utf-8'});
+    const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`Monitoring_Packing_MI_ke_JB_Bali_Project_${dateEl.value||'tanggal'}.xls`;
+    document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);setStatus('File Excel berhasil dibuat.','ok');
+  }
+  document.getElementById('reportFrom').value=dateEl.value.slice(0,8)+'01';
+  document.getElementById('reportTo').value=dateEl.value;
+  document.querySelectorAll('[data-open-view]').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.openView)));
+  document.getElementById('historyLoadBtn').addEventListener('click',loadHistory);
+  productEl.addEventListener('change',renderEntry);
+  dateEl.addEventListener('change',()=>{Object.keys(PRODUCTS).forEach(p=>{actualByProduct[p]=null;});renderAll();setStatus('Tanggal berubah. Klik Muat Data untuk mengambil data tanggal tersebut.');});
+  saveBtn.addEventListener('click',saveData);loadBtn.addEventListener('click',loadData);excelBtn.addEventListener('click',downloadExcel);
+  document.getElementById('printBtn').addEventListener('click',()=>window.print());
+  renderAll();
+  switchView('homeView');
+})();
+</script>
+</body>
+</html>
