@@ -373,7 +373,7 @@
 <script>
 (() => {
   'use strict';
-  const ENDPOINT = 'https://script.google.com/macros/s/AKfycbyXohUw0ebITrN2-0TdR37eMAF7-85dBQsz46FPsMjqo-2FqRlULaApU4XAT9v70EST/exec';
+  const ENDPOINT = 'https://script.google.com/macros/s/AKfycbyYhRTEY_OkquBCj0trISsLt9oKd-4s0Hmu5OPS35uxB02tu25REzhgXZX6Ibj011s/exec';
   const JB_TO_TON = 2;
   const PRODUCTS = {
     Mipro:{targetTon:2688,weightKg:40},
@@ -578,11 +578,20 @@
       merged[product]=actualJB;
       const values=Object.keys(PRODUCTS).filter(name=>merged[name]!==null).map(name=>({product:name,targetTon:PRODUCTS[name].targetTon,actualJB:merged[name]}));
       const payload={action:'save',date:dateEl.value,values};
-      await fetch(ENDPOINT,{method:'POST',mode:'no-cors',body:new URLSearchParams({payload:JSON.stringify(payload)})});
-      const check=await readCurrent();
-      const saved=new Map(check.map(item=>[item.product,Number(item.actualJB)]));
-      const confirmed=values.every(item=>saved.has(item.product)&&saved.get(item.product)===item.actualJB);
-      if(!confirmed)throw new Error('Data belum terkonfirmasi di spreadsheet. Periksa izin dan versi deployment Apps Script.');
+      // POST form-urlencoded ke Apps Script. no-cors diperlukan untuk Web App lintas domain;
+      // hasil simpan diverifikasi dengan membaca ulang sheet, bukan mengandalkan response POST.
+      await fetch(ENDPOINT,{method:'POST',mode:'no-cors',credentials:'omit',body:new URLSearchParams({payload:JSON.stringify(payload)})});
+      let check=[];
+      let confirmed=false;
+      // Google Sheets kadang membutuhkan jeda singkat sebelum data dapat dibaca kembali.
+      for(let attempt=0;attempt<5;attempt++){
+        if(attempt>0) await new Promise(resolve=>setTimeout(resolve,700*attempt));
+        check=await readCurrent();
+        const saved=new Map(check.map(item=>[item.product,Number(item.actualJB)]));
+        confirmed=values.every(item=>saved.has(item.product)&&saved.get(item.product)===item.actualJB);
+        if(confirmed) break;
+      }
+      if(!confirmed)throw new Error('Permintaan simpan sudah dikirim, tetapi data belum terbaca kembali. Periksa apakah deployment terbaru memakai Code.gs Input JB, akses Web App = Anyone, dan dijalankan sebagai pemilik spreadsheet.');
       Object.keys(PRODUCTS).forEach(name=>{actualByProduct[name]=merged[name];});
       renderAll();
       setStatus('Actual JB '+product+' berhasil disimpan dan diverifikasi di Google Sheets.','ok');
