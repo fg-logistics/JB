@@ -231,16 +231,36 @@
     .menu-tab{min-height:42px;padding:10px 19px;border-radius:11px;background:transparent;color:#627386;font-size:12px}
     .menu-tab.active{background:#fff;color:#244b70;box-shadow:0 2px 8px rgba(40,65,90,.09)}
     .view[hidden]{display:none!important}
-    .history-table-wrap{overflow-x:auto;border:1px solid #e5ebf0;border-radius:13px}
-    #historyTable{width:100%;min-width:720px;border-collapse:collapse}
-    #historyTable th{background:#f2f6f9;color:#52677b;text-align:right;padding:12px;font-size:10px}
-    #historyTable th:first-child,#historyTable td:first-child{text-align:left}
-    #historyTable td{padding:13px 12px;border-bottom:1px solid #edf1f4;text-align:right;font-size:12px}
-    #historyTable tfoot td{font-weight:900;background:#f5f8fa}
+    .history-table-wrap{overflow-x:auto;border:1px solid #e5ebf0;border-radius:13px;background:#fff}
+    #historyTable{width:100%;min-width:790px;border-collapse:collapse}
+    #historyTable th{background:#f2f6f9;color:#52677b;text-align:right;padding:12px 11px;font-size:10px;white-space:nowrap}
+    #historyTable th:first-child,#historyTable td:first-child,#historyTable th:nth-child(2),#historyTable td:nth-child(2){text-align:left}
+    #historyTable td{padding:13px 11px;border-bottom:1px solid #edf1f4;text-align:right;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+    #historyTable tbody tr:hover td{background:#fbfdff}
+    #historyTable tbody td:nth-child(2){font-weight:800;color:#263d53}
+    #historyTable tfoot td{font-weight:900;background:#f5f8fa;border-top:2px solid #e2eaf0}
     .report-tools{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:15px}
     .report-tools>div{min-width:170px;flex:1}
-    .history-empty{padding:22px;text-align:center;color:#8190a0;background:#fafcfd;border:1px dashed #dce5ed;border-radius:12px;font-size:12px}
-    @media(max-width:650px){.menu-tabs{width:100%}.menu-tab{flex:1;padding:10px 12px}.report-tools>div{min-width:130px}}
+    .history-empty{padding:22px!important;text-align:center!important;color:#8190a0;background:#fafcfd;border:1px dashed #dce5ed;border-radius:12px;font-size:12px}
+    .history-mobile-list{display:none;gap:10px}
+    .history-mobile-card{border:1px solid #e5ebf0;border-radius:13px;background:#fff;padding:12px;box-shadow:0 2px 7px rgba(35,55,75,.035)}
+    .history-mobile-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:9px;margin-bottom:9px;border-bottom:1px solid #edf1f4}
+    .history-mobile-product{font-size:13px;font-weight:900;color:#263d53}
+    .history-mobile-date{font-size:10px;color:#7d8b9a;font-weight:750}
+    .history-mobile-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .history-mobile-metric{padding:8px 9px;background:#f7f9fb;border-radius:9px;min-width:0}
+    .history-mobile-label{font-size:9px;color:#8794a2;font-weight:850;letter-spacing:.4px;text-transform:uppercase}
+    .history-mobile-value{font-size:13px;color:#344b61;font-weight:900;margin-top:2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+    .history-mobile-value.achievement{color:#18734b}
+    .history-mobile-total{background:#f0f6f8;border-color:#dce8eb}
+    .history-mobile-total .history-mobile-product{color:#1f3e56}
+    .history-mobile-total .history-mobile-metric{background:#fff}
+    @media(max-width:650px){
+      .menu-tabs{width:100%}.menu-tab{flex:1;padding:10px 12px}
+      .report-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+      .report-tools>div{min-width:0;width:100%}.report-tools button{width:100%;min-height:43px;padding:10px 9px;font-size:11px}
+      .history-table-wrap{display:none}.history-mobile-list{display:grid}
+    }
 
     /* Halaman pembuka: pengguna memilih Entry Data atau Report sebelum masuk. */
     .home-screen{padding:30px 4px 22px;min-height:64vh;display:flex;flex-direction:column;justify-content:center;gap:26px}
@@ -269,6 +289,68 @@
     /* Header hero dihilangkan; konten dimulai rapi dari bagian atas. */
     body>.content{margin-top:0;padding-top:20px}
     @media(max-width:650px){body>.content{margin-top:0;padding-top:12px}}
+
+    /* Mobile: keep Rekap Target & Hasil Packing as a real table. Swipe horizontally to view all columns. */
+    @media(max-width:650px){
+      .summary-table-wrap{
+        display:block!important;
+        width:100%;
+        max-width:100%;
+        overflow-x:auto!important;
+        overflow-y:hidden!important;
+        -webkit-overflow-scrolling:touch;
+        overscroll-behavior-x:contain;
+        touch-action:pan-x pan-y;
+        border-radius:12px;
+        scrollbar-width:thin;
+        scrollbar-color:#c5d2df #f3f6f8;
+      }
+      .summary-table-wrap::-webkit-scrollbar{height:6px}
+      .summary-table-wrap::-webkit-scrollbar-track{background:#f3f6f8;border-radius:99px}
+      .summary-table-wrap::-webkit-scrollbar-thumb{background:#c5d2df;border-radius:99px}
+      #summaryTable{
+        display:table!important;
+        width:900px!important;
+        min-width:900px!important;
+        table-layout:fixed;
+      }
+      #summaryTable th{font-size:10px;padding:11px 7px;line-height:1.35}
+      #summaryTable thead .group-head th{font-size:10px;padding:12px 8px}
+      #summaryTable thead tr:nth-child(2) th{height:60px;font-size:9px;padding:10px 6px}
+      #summaryTable tbody td{font-size:11px;padding:13px 8px}
+      #summaryTable tbody td:first-child{font-size:12px;padding-left:12px}
+      #summaryTable tfoot .total-row td{font-size:11px;padding:13px 8px}
+      #summaryTable tfoot .total-row td:first-child{padding-left:12px}
+      #summaryTable th:first-child,
+      #summaryTable tbody td:first-child,
+      #summaryTable tfoot td:first-child{
+        position:sticky;
+        left:0;
+        z-index:3;
+        box-shadow:2px 0 5px rgba(35,55,75,.07);
+      }
+      #summaryTable thead .group-head th:first-child{z-index:6;background:#edf2f8}
+      #summaryTable tbody td:first-child{background:#fff}
+      #summaryTable tbody tr:hover td:first-child{background:#fbfdff}
+      #summaryTable tfoot td:first-child{z-index:4;background:#f5f8fa}
+      .mobile-summary{display:none!important}
+      .summary-table-wrap:after{
+        content:"Geser tabel ke samping untuk melihat seluruh kolom  →";
+        display:block;
+        padding:7px 10px;
+        color:#7b8b9a;
+        background:#fafcfd;
+        border-top:1px solid #edf1f4;
+        font-size:9px;
+        font-weight:750;
+        letter-spacing:.1px;
+        text-align:center;
+        white-space:normal;
+      }
+      .summary-panel .panel-head{margin-bottom:13px}
+      .summary-panel .section-title{font-size:15px}
+      .summary-panel .hint{font-size:10px}
+    }
   </style>
 </head>
 <body>
@@ -361,9 +443,10 @@
       </section>
       <section class="panel" id="dailyReportPanel">
         <div class="panel-head"><div class="head-left"><span class="section-index">03</span><div><h2 class="section-title">Rekap Harian</h2><p class="hint">Ringkasan hasil packing per tanggal berdasarkan data Google Sheets.</p></div></div></div>
-        <div class="report-tools"><div><label for="reportFrom">DARI TANGGAL</label><input id="reportFrom" type="date"></div><div><label for="reportTo">SAMPAI TANGGAL</label><input id="reportTo" type="date"></div><button id="historyLoadBtn" class="primary" type="button">↻ Tampilkan Rekap</button></div>
+        <div class="report-tools"><div><label for="reportFrom">DARI TANGGAL</label><input id="reportFrom" type="date"></div><div><label for="reportTo">SAMPAI TANGGAL</label><input id="reportTo" type="date"></div><button id="historyLoadBtn" class="primary" type="button">↻ Tampilkan Rekap</button><button id="historyExcelBtn" class="excel" type="button">↓ Unduh Excel (.xlsx)</button></div>
         <div id="historyStatus" class="status">Pilih rentang tanggal lalu tampilkan rekap.</div>
-        <div class="history-table-wrap"><table id="historyTable"><thead><tr><th>Tanggal</th><th>Actual JB</th><th>Actual Zak</th><th>Actual Ton</th><th>Achievement</th><th>Status</th></tr></thead><tbody id="historyBody"><tr><td colspan="6" class="history-empty">Belum ada rekap yang dimuat.</td></tr></tbody><tfoot id="historyFoot"></tfoot></table></div>
+        <div class="history-table-wrap"><table id="historyTable"><thead><tr><th>Tanggal</th><th>Produk</th><th>Actual JB</th><th>Actual Zak</th><th>Actual Ton</th><th>Achievement</th><th>Status</th></tr></thead><tbody id="historyBody"><tr><td colspan="7" class="history-empty">Belum ada rekap yang dimuat.</td></tr></tbody><tfoot id="historyFoot"></tfoot></table></div>
+        <div id="historyMobile" class="history-mobile-list" aria-label="Rekap harian produk untuk tampilan HP"></div>
       </section>
       </div>
       <div class="footer">POWERED BY ABI HABUDIN · BALI PROJECT · MONITORING PACKING MI KE JB</div>
@@ -523,22 +606,53 @@
       document.head.appendChild(script);
     });
   }
+  let lastHistoryRows=[];
+  let lastHistoryRange={from:'',to:''};
   async function loadHistory(){
     const from=document.getElementById('reportFrom').value, to=document.getElementById('reportTo').value;
     const body=document.getElementById('historyBody'), foot=document.getElementById('historyFoot'), status=document.getElementById('historyStatus');
+    const mobile=document.getElementById('historyMobile');
     if(!from||!to){status.textContent='Tanggal awal dan akhir wajib diisi.';status.className='status err';return;}
     if(from>to){status.textContent='Tanggal awal tidak boleh melewati tanggal akhir.';status.className='status err';return;}
-    status.textContent='Mengambil rekap harian dari Google Sheets...';status.className='status';
+    status.textContent='Mengambil rekap harian per produk dari Google Sheets...';status.className='status';
     try{
       const result=await jsonp({action:'history',from,to});
       if(!result||!result.ok)throw new Error(result?.message||'Gagal mengambil rekap harian.');
-      const rows=result.values||[];let sumJB=0,sumZak=0,sumTon=0,sumTarget=0;
-      if(!rows.length){body.innerHTML='<tr><td colspan="6" class="history-empty">Tidak ada data pada rentang tanggal ini.</td></tr>';foot.innerHTML='';}
-      else{
-        body.innerHTML=rows.map(r=>{sumJB+=Number(r.actualJB||0);sumZak+=Number(r.actualZak||0);sumTon+=Number(r.actualTon||0);sumTarget+=Number(r.targetTon||0);return `<tr><td>${r.dateDisplay}</td><td>${fmt(r.actualJB)}</td><td>${fmt(r.actualZak)}</td><td>${fmt(r.actualTon,2)}</td><td>${fmt(r.achievement,1)}%</td><td><span class="status-pill done">TERCATAT</span></td></tr>`;}).join('');
-        foot.innerHTML=`<tr><td>TOTAL PERIODE</td><td>${fmt(sumJB)}</td><td>${fmt(sumZak)}</td><td>${fmt(sumTon,2)}</td><td>${sumTarget?fmt(sumTon/sumTarget*100,1)+'%':'—'}</td><td>${rows.length} HARI</td></tr>`;
+      const rows=(result.values||[]).map(r=>({
+        date:r.date||'',dateDisplay:r.dateDisplay||r.date||'',product:r.product||'—',
+        actualJB:Number(r.actualJB||0),actualZak:Number(r.actualZak||0),actualTon:Number(r.actualTon||0),
+        targetTon:Number(r.targetTon||0),achievement:Number(r.achievement||0)
+      }));
+      lastHistoryRows=rows;lastHistoryRange={from,to};
+      let sumJB=0,sumZak=0,sumTon=0,sumTarget=0;
+      const days=new Set();
+      rows.forEach(r=>{sumJB+=r.actualJB;sumZak+=r.actualZak;sumTon+=r.actualTon;sumTarget+=r.targetTon;days.add(r.date||r.dateDisplay);});
+      if(!rows.length){
+        body.innerHTML='<tr><td colspan="7" class="history-empty">Tidak ada data pada rentang tanggal ini.</td></tr>';
+        foot.innerHTML='';
+        mobile.innerHTML='<div class="history-empty">Tidak ada data pada rentang tanggal ini.</div>';
+      }else{
+        body.innerHTML=rows.map(r=>`<tr><td>${r.dateDisplay}</td><td>${r.product}</td><td>${fmt(r.actualJB)}</td><td>${fmt(r.actualZak)}</td><td>${fmt(r.actualTon,2)}</td><td class="achievement">${fmt(r.achievement,1)}%</td><td><span class="status-pill done">TERCATAT</span></td></tr>`).join('');
+        foot.innerHTML=`<tr><td>TOTAL PERIODE</td><td>SEMUA PRODUK</td><td>${fmt(sumJB)}</td><td>${fmt(sumZak)}</td><td>${fmt(sumTon,2)}</td><td>${sumTarget?fmt(sumTon/sumTarget*100,1)+'%':'—'}</td><td>${days.size} HARI</td></tr>`;
+        mobile.innerHTML=rows.map(r=>`<article class="history-mobile-card">
+          <div class="history-mobile-head"><span class="history-mobile-product">${r.product}</span><span class="history-mobile-date">${r.dateDisplay}</span></div>
+          <div class="history-mobile-metrics">
+            <div class="history-mobile-metric"><div class="history-mobile-label">Actual JB</div><div class="history-mobile-value">${fmt(r.actualJB)}</div></div>
+            <div class="history-mobile-metric"><div class="history-mobile-label">Actual Zak</div><div class="history-mobile-value">${fmt(r.actualZak)}</div></div>
+            <div class="history-mobile-metric"><div class="history-mobile-label">Actual Ton</div><div class="history-mobile-value">${fmt(r.actualTon,2)}</div></div>
+            <div class="history-mobile-metric"><div class="history-mobile-label">Achievement</div><div class="history-mobile-value achievement">${fmt(r.achievement,1)}%</div></div>
+          </div>
+        </article>`).join('')+`<article class="history-mobile-card history-mobile-total">
+          <div class="history-mobile-head"><span class="history-mobile-product">TOTAL PERIODE</span><span class="history-mobile-date">${days.size} HARI · SEMUA PRODUK</span></div>
+          <div class="history-mobile-metrics">
+            <div class="history-mobile-metric"><div class="history-mobile-label">Total Actual JB</div><div class="history-mobile-value">${fmt(sumJB)}</div></div>
+            <div class="history-mobile-metric"><div class="history-mobile-label">Total Actual Zak</div><div class="history-mobile-value">${fmt(sumZak)}</div></div>
+            <div class="history-mobile-metric"><div class="history-mobile-label">Total Actual Ton</div><div class="history-mobile-value">${fmt(sumTon,2)}</div></div>
+            <div class="history-mobile-metric"><div class="history-mobile-label">Achievement</div><div class="history-mobile-value achievement">${sumTarget?fmt(sumTon/sumTarget*100,1)+'%':'—'}</div></div>
+          </div>
+        </article>`;
       }
-      status.textContent=`Rekap berhasil dimuat: ${rows.length} tanggal.`;status.className='status ok';
+      status.textContent=`Rekap berhasil dimuat: ${rows.length} baris produk dari ${days.size} tanggal.`;status.className='status ok';
     }catch(err){status.textContent=err.message;status.className='status err';}
   }
   function switchView(id){document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==id);if(id==='reportView')loadHistory();window.scrollTo({top:0,behavior:'smooth'});}
@@ -613,6 +727,124 @@
       saveBtn.disabled=false;loadBtn.disabled=false;
     }
   }
+  // Membuat workbook XLSX Open XML langsung di browser tanpa library eksternal.
+  // File menggunakan ZIP STORE + XML worksheet sehingga hasilnya adalah .xlsx asli.
+  function xEsc(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');}
+  const xEnc=new TextEncoder();
+  function xU16(n){return new Uint8Array([n&255,(n>>>8)&255]);}
+  function xU32(n){return new Uint8Array([n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255]);}
+  function xJoin(parts){let size=0;parts.forEach(p=>size+=p.length);const out=new Uint8Array(size);let offset=0;parts.forEach(p=>{out.set(p,offset);offset+=p.length;});return out;}
+  function xCrc32(bytes){let crc=0xffffffff;for(let i=0;i<bytes.length;i++){crc^=bytes[i];for(let j=0;j<8;j++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}return (crc^0xffffffff)>>>0;}
+  function xZip(files){
+    const locals=[],centrals=[];let offset=0;
+    files.forEach(file=>{
+      const name=xEnc.encode(file.name),data=typeof file.data==='string'?xEnc.encode(file.data):file.data,crc=xCrc32(data);
+      const local=xJoin([xU32(0x04034b50),xU16(20),xU16(0x0800),xU16(0),xU16(0),xU16(0x0021),xU32(crc),xU32(data.length),xU32(data.length),xU16(name.length),xU16(0),name,data]);
+      locals.push(local);
+      const central=xJoin([xU32(0x02014b50),xU16(20),xU16(20),xU16(0x0800),xU16(0),xU16(0),xU16(0x0021),xU32(crc),xU32(data.length),xU32(data.length),xU16(name.length),xU16(0),xU16(0),xU16(0),xU16(0),xU32(0),xU32(offset),name]);
+      centrals.push(central);offset+=local.length;
+    });
+    const centralBytes=xJoin(centrals),localBytes=xJoin(locals);
+    const end=xJoin([xU32(0x06054b50),xU16(0),xU16(0),xU16(files.length),xU16(files.length),xU32(centralBytes.length),xU32(localBytes.length),xU16(0)]);
+    return xJoin([localBytes,centralBytes,end]);
+  }
+  function xCol(n){let s='';while(n){const r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26);}return s;}
+  function xCell(ref,value,style=0){
+    if(value===null||value===undefined||value==='')return `<c r="${ref}" s="${style}"/>`;
+    if(typeof value==='number'&&Number.isFinite(value))return `<c r="${ref}" s="${style}"><v>${value}</v></c>`;
+    return `<c r="${ref}" s="${style}" t="inlineStr"><is><t xml:space="preserve">${xEsc(value)}</t></is></c>`;
+  }
+  function xRow(rowNum,values,styles=[],height){
+    return `<row r="${rowNum}"${height?` ht="${height}" customHeight="1"`:''}>${values.map((v,i)=>xCell(xCol(i+1)+rowNum,v,styles[i]??0)).join('')}</row>`;
+  }
+  function xSheet(rows,cols,filterRange,freezeRow,merges){
+    const maxCol=xCol(cols.length),maxRow=rows.length;
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`+
+      `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:${maxCol}${maxRow}"/>`+
+      `<sheetViews><sheetView workbookViewId="0"><pane ySplit="${freezeRow}" topLeftCell="A${freezeRow+1}" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A${freezeRow+1}" sqref="A${freezeRow+1}"/></sheetView></sheetViews>`+
+      `<sheetFormatPr defaultRowHeight="21"/><cols>${cols.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols>`+
+      `<sheetData>${rows.join('')}</sheetData>${filterRange?`<autoFilter ref="${filterRange}"/>`:''}`+
+      `${merges?.length?`<mergeCells count="${merges.length}">${merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:''}`+
+      `<pageMargins left="0.25" right="0.25" top="0.5" bottom="0.5" header="0.2" footer="0.2"/></worksheet>`;
+  }
+  function buildXlsx(rows,from,to){
+    const products={Mipro:0,D3:1,K2:2};
+    const sorted=[...rows].sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(products[a.product]??9)-(products[b.product]??9));
+    const totalJB=sorted.reduce((a,r)=>a+r.actualJB,0),totalZak=sorted.reduce((a,r)=>a+r.actualZak,0),totalTon=sorted.reduce((a,r)=>a+r.actualTon,0),totalTarget=sorted.reduce((a,r)=>a+r.targetTon,0);
+    const days=new Set(sorted.map(r=>r.date||r.dateDisplay)).size;
+    const period=`Periode: ${from.split('-').reverse().join('/')} s.d. ${to.split('-').reverse().join('/')}`;
+    const detailRows=[
+      xRow(1,['REKAP HARIAN PACKING MI KE JB · BALI PROJECT'],[1],30),
+      xRow(2,[period],[2],22),
+      xRow(3,['Rincian realisasi per tanggal dan produk. Konversi: 1 JB = 2 Ton.'],[4],20),
+      xRow(4,['Tanggal','Produk','Actual JB','Actual Zak','Actual Ton','Achievement (%)','Status'],[3,3,3,3,3,3,3],26)
+    ];
+    let rowNum=5;
+    if(!sorted.length){detailRows.push(xRow(rowNum++,['Tidak ada data pada periode ini'],[4]));}
+    sorted.forEach(r=>detailRows.push(xRow(rowNum++,[r.dateDisplay,r.product,r.actualJB,r.actualZak,r.actualTon,r.achievement/100,'TERCATAT'],[4,4,5,5,6,7,4])));
+    const totalRow=rowNum;
+    detailRows.push(xRow(rowNum,['TOTAL PERIODE','SEMUA PRODUK',totalJB,totalZak,totalTon,totalTarget?totalTon/totalTarget:'',''+days+' HARI'],[8,8,9,9,10,11,8],25));
+
+    const byDate=new Map();
+    sorted.forEach(r=>{
+      const key=r.date||r.dateDisplay;
+      if(!byDate.has(key))byDate.set(key,{dateDisplay:r.dateDisplay,actualJB:0,actualZak:0,actualTon:0,targetTon:0,products:0});
+      const x=byDate.get(key);x.actualJB+=r.actualJB;x.actualZak+=r.actualZak;x.actualTon+=r.actualTon;x.targetTon+=r.targetTon;x.products++;
+    });
+    const daily=[
+      xRow(1,['RINGKASAN HARIAN PACKING MI KE JB · BALI PROJECT'],[1],30),
+      xRow(2,[period],[2],22),
+      xRow(3,['Satu baris mewakili total seluruh produk pada satu tanggal.'],[4],20),
+      xRow(4,['Tanggal','Actual JB','Actual Zak','Actual Ton','Achievement (%)','Produk Tercatat'],[3,3,3,3,3,3],26)
+    ];
+    let drow=5;
+    [...byDate.entries()].sort((a,b)=>a[0].localeCompare(b[0])).forEach(([,r])=>daily.push(xRow(drow++,[r.dateDisplay,r.actualJB,r.actualZak,r.actualTon,r.targetTon?r.actualTon/r.targetTon:'',r.products],[4,5,5,6,7,4])));
+    daily.push(xRow(drow,['TOTAL PERIODE',totalJB,totalZak,totalTon,totalTarget?totalTon/totalTarget:'',days+' HARI'],[8,9,9,10,11,8],25));
+
+    const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`+
+      `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">`+
+      `<numFmts count="0"/><fonts count="5"><font><sz val="11"/><name val="Calibri"/><color rgb="FF263548"/></font><font><b/><sz val="11"/><name val="Calibri"/><color rgb="FFFFFFFF"/></font><font><b/><sz val="16"/><name val="Calibri"/><color rgb="FF193954"/></font><font><b/><sz val="11"/><name val="Calibri"/><color rgb="FF193954"/></font><font><i/><sz val="10"/><name val="Calibri"/><color rgb="FF64748B"/></font></fonts>`+
+      `<fills count="6"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF193954"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEAF2FC"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF5F8FB"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8F4F3"/><bgColor indexed="64"/></patternFill></fill></fills>`+
+      `<borders count="3"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FFE4EAF0"/></bottom><diagonal/></border><border><left/><right/><top style="medium"><color rgb="FFB8CAD5"/></top><bottom style="thin"><color rgb="FFD6E3E9"/></bottom><diagonal/></border></borders>`+
+      `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>`+
+      `<cellXfs count="12">`+
+      `<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>`+
+      `<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0"><alignment vertical="center"/></xf>`+
+      `<xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0"><alignment vertical="center"/></xf>`+
+      `<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>`+
+      `<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0"><alignment vertical="center"/></xf>`+
+      `<xf numFmtId="3" fontId="0" fillId="0" borderId="1" xfId="0"><alignment horizontal="right" vertical="center"/></xf>`+
+      `<xf numFmtId="4" fontId="0" fillId="0" borderId="1" xfId="0"><alignment horizontal="right" vertical="center"/></xf>`+
+      `<xf numFmtId="10" fontId="0" fillId="0" borderId="1" xfId="0"><alignment horizontal="right" vertical="center"/></xf>`+
+      `<xf numFmtId="0" fontId="3" fillId="5" borderId="2" xfId="0"><alignment vertical="center"/></xf>`+
+      `<xf numFmtId="3" fontId="3" fillId="5" borderId="2" xfId="0"><alignment horizontal="right" vertical="center"/></xf>`+
+      `<xf numFmtId="4" fontId="3" fillId="5" borderId="2" xfId="0"><alignment horizontal="right" vertical="center"/></xf>`+
+      `<xf numFmtId="10" fontId="3" fillId="5" borderId="2" xfId="0"><alignment horizontal="right" vertical="center"/></xf>`+
+      `</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+    const files=[
+      {name:'[Content_Types].xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`},
+      {name:'_rels/.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+      {name:'xl/workbook.xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Rekap Harian" sheetId="1" r:id="rId1"/><sheet name="Ringkasan Tanggal" sheetId="2" r:id="rId2"/></sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`},
+      {name:'xl/_rels/workbook.xml.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+      {name:'xl/styles.xml',data:styles},
+      {name:'xl/worksheets/sheet1.xml',data:xSheet(detailRows,[20,16,14,16,14,18,17],`A4:G${Math.max(4,sorted.length+4)}`,4,['A1:G1','A2:G2'])},
+      {name:'xl/worksheets/sheet2.xml',data:xSheet(daily,[20,15,16,15,19,18],`A4:F${Math.max(4,byDate.size+4)}`,4,['A1:F1','A2:F2'])}
+    ];
+    return xZip(files);
+  }
+  function downloadHistoryXlsx(){
+    if(!lastHistoryRange.from||!lastHistoryRange.to){
+      const s=document.getElementById('historyStatus');s.textContent='Tampilkan rekap terlebih dahulu sebelum mengunduh Excel.';s.className='status err';return;
+    }
+    try{
+      const bytes=buildXlsx(lastHistoryRows,lastHistoryRange.from,lastHistoryRange.to);
+      const blob=new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+      const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;
+      a.download=`Rekap_Harian_Packing_MI_ke_JB_${lastHistoryRange.from}_${lastHistoryRange.to}.xlsx`;
+      document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+      const s=document.getElementById('historyStatus');s.textContent='File Excel (.xlsx) berhasil dibuat. Berisi rincian produk dan ringkasan per tanggal.';s.className='status ok';
+    }catch(err){const s=document.getElementById('historyStatus');s.textContent='Gagal membuat file Excel: '+(err?.message||String(err));s.className='status err';}
+  }
   function excelCell(value,type='String',style=''){return `<Cell${style?` ss:StyleID="${style}"`:''}><Data ss:Type="${type}">${xmlEscape(value)}</Data></Cell>`;}
   function xmlEscape(value){return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');}
   function downloadExcel(){
@@ -645,6 +877,7 @@
   document.getElementById('reportTo').value=dateEl.value;
   document.querySelectorAll('[data-open-view]').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.openView)));
   document.getElementById('historyLoadBtn').addEventListener('click',loadHistory);
+  document.getElementById('historyExcelBtn').addEventListener('click',downloadHistoryXlsx);
   productEl.addEventListener('change',renderEntry);
   dateEl.addEventListener('change',()=>{Object.keys(PRODUCTS).forEach(p=>{actualByProduct[p]=null;});renderAll();setStatus('Tanggal berubah. Klik Muat Data untuk mengambil data tanggal tersebut.');});
   saveBtn.addEventListener('click',saveData);loadBtn.addEventListener('click',loadData);excelBtn.addEventListener('click',downloadExcel);
