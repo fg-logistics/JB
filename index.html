@@ -373,7 +373,7 @@
 <script>
 (() => {
   'use strict';
-  const ENDPOINT = 'https://script.google.com/macros/s/AKfycbyYhRTEY_OkquBCj0trISsLt9oKd-4s0Hmu5OPS35uxB02tu25REzhgXZX6Ibj011s/exec';
+  const ENDPOINT = 'https://script.google.com/macros/s/AKfycbxqT1PPNHciIb3u2svv-tMX9awOdtqXvW8bUW_arnDMuJmwHyUENFyx4iTeT92p0fwy/exec';
   const JB_TO_TON = 2;
   const PRODUCTS = {
     Mipro:{targetTon:2688,weightKg:40},
@@ -570,33 +570,48 @@
   async function saveData(){
     try{
       const {product,actualJB}=validate();
-      saveBtn.disabled=true;loadBtn.disabled=true;setStatus('Menyimpan Actual JB '+product+' ke Google Sheets...');
+      saveBtn.disabled=true;loadBtn.disabled=true;
+      setStatus('Menyimpan Actual JB '+product+' ke Google Sheets...');
+
+      // Gabungkan produk lain yang sudah tersimpan agar input satu produk tidak menghapus produk lain.
       const existing=await readCurrent();
       const merged={Mipro:null,D3:null,K2:null};
-      existing.forEach(item=>{if(Object.prototype.hasOwnProperty.call(PRODUCTS,item.product))merged[item.product]=Number(item.actualJB);});
-      Object.keys(PRODUCTS).forEach(name=>{if(actualByProduct[name]!==null)merged[name]=actualByProduct[name];});
+      existing.forEach(item=>{
+        if(Object.prototype.hasOwnProperty.call(PRODUCTS,item.product)) merged[item.product]=Number(item.actualJB);
+      });
+      Object.keys(PRODUCTS).forEach(name=>{
+        if(actualByProduct[name]!==null) merged[name]=actualByProduct[name];
+      });
       merged[product]=actualJB;
-      const values=Object.keys(PRODUCTS).filter(name=>merged[name]!==null).map(name=>({product:name,targetTon:PRODUCTS[name].targetTon,actualJB:merged[name]}));
+      const values=Object.keys(PRODUCTS)
+        .filter(name=>merged[name]!==null)
+        .map(name=>({product:name,targetTon:PRODUCTS[name].targetTon,actualJB:merged[name]}));
       const payload={action:'save',date:dateEl.value,values};
-      // POST form-urlencoded ke Apps Script. no-cors diperlukan untuk Web App lintas domain;
-      // hasil simpan diverifikasi dengan membaca ulang sheet, bukan mengandalkan response POST.
-      await fetch(ENDPOINT,{method:'POST',mode:'no-cors',credentials:'omit',body:new URLSearchParams({payload:JSON.stringify(payload)})});
-      let check=[];
-      let confirmed=false;
-      // Google Sheets kadang membutuhkan jeda singkat sebelum data dapat dibaca kembali.
-      for(let attempt=0;attempt<5;attempt++){
-        if(attempt>0) await new Promise(resolve=>setTimeout(resolve,700*attempt));
-        check=await readCurrent();
-        const saved=new Map(check.map(item=>[item.product,Number(item.actualJB)]));
-        confirmed=values.every(item=>saved.has(item.product)&&saved.get(item.product)===item.actualJB);
-        if(confirmed) break;
+
+      // Simpan melalui GET+JSONP agar respons Apps Script dapat dibaca browser.
+      // Backend harus memakai Code.gs versi terbaru yang mendukung action=save pada doGet.
+      const saved=await jsonp({action:'save',payload:JSON.stringify(payload)},25000);
+      if(!saved || saved.ok!==true){
+        throw new Error(saved?.message || 'Apps Script tidak mengonfirmasi proses penyimpanan.');
       }
-      if(!confirmed)throw new Error('Permintaan simpan sudah dikirim, tetapi data belum terbaca kembali. Periksa apakah deployment terbaru memakai Code.gs Input JB, akses Web App = Anyone, dan dijalankan sebagai pemilik spreadsheet.');
+
+      // Baca ulang sebagai verifikasi kedua setelah Apps Script selesai menulis.
+      await new Promise(resolve=>setTimeout(resolve,250));
+      const check=await readCurrent();
+      const savedMap=new Map(check.map(item=>[item.product,Number(item.actualJB)]));
+      const confirmed=values.every(item=>savedMap.has(item.product)&&savedMap.get(item.product)===item.actualJB);
+      if(!confirmed){
+        throw new Error('Apps Script menerima permintaan, tetapi hasil baca ulang belum cocok. Periksa tab Actual_Packing_JB dan pastikan spreadsheet tujuan benar.');
+      }
+
       Object.keys(PRODUCTS).forEach(name=>{actualByProduct[name]=merged[name];});
       renderAll();
-      setStatus('Actual JB '+product+' berhasil disimpan dan diverifikasi di Google Sheets.','ok');
-    }catch(err){setStatus(err.message,'err');}
-    finally{saveBtn.disabled=false;loadBtn.disabled=false;}
+      setStatus('Berhasil disimpan dan diverifikasi di Google Sheets · '+product+' '+fmt(actualJB)+' JB.','ok');
+    }catch(err){
+      setStatus('Gagal menyimpan: '+(err?.message||String(err)),'err');
+    }finally{
+      saveBtn.disabled=false;loadBtn.disabled=false;
+    }
   }
   function excelCell(value,type='String',style=''){return `<Cell${style?` ss:StyleID="${style}"`:''}><Data ss:Type="${type}">${xmlEscape(value)}</Data></Cell>`;}
   function xmlEscape(value){return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');}
