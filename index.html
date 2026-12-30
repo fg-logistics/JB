@@ -456,7 +456,7 @@
 <script>
 (() => {
   'use strict';
-  const ENDPOINT = 'https://script.google.com/macros/s/AKfycbxNIP65Xrrm5ucd6H5y4wTYRPUizn8h-YqmCmtl-zd4xoxn4p0EAAA7luP2APRPKeWL/exec';
+  const ENDPOINT = 'https://script.google.com/macros/s/AKfycbxwedVQMx71bbbcebn-zb3NLm6nWsWyuAspCtOrhWoP9Nt6WN05qolxsWsc45eILVoT/exec';
   const JB_TO_TON = 2;
   const PRODUCTS = {
     Mipro:{targetTon:2688,weightKg:40},
@@ -668,10 +668,10 @@
   }
   function switchView(id){
     document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==id);
-    // Selalu ambil ulang actual berdasarkan tanggal terpilih saat membuka Entry atau Report.
-    // Dengan begitu data yang sudah tersimpan tidak hilang dari tampilan setelah refresh.
-    if(id==='entryView'||id==='reportView')loadData();
-    if(id==='reportView')loadHistory();
+    // Entry membaca satu tanggal. Report membaca akumulasi rentang tanggal.
+    // Jangan jalankan keduanya bersamaan karena loadData dapat menimpa hasil akumulasi Report.
+    if(id==='entryView') loadData();
+    if(id==='reportView') loadHistory();
     window.scrollTo({top:0,behavior:'smooth'});
   }
   function validate(){
