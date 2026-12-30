@@ -703,43 +703,22 @@
     try{
       const {product,actualJB}=validate();
       saveBtn.disabled=true;loadBtn.disabled=true;
-      setStatus('Menyimpan Actual JB '+product+' ke Google Sheets...');
-
-      // Gabungkan produk lain yang sudah tersimpan agar input satu produk tidak menghapus produk lain.
-      const existing=await readCurrent();
-      const merged={Mipro:null,D3:null,K2:null};
-      existing.forEach(item=>{
-        if(Object.prototype.hasOwnProperty.call(PRODUCTS,item.product)) merged[item.product]=Number(item.actualJB);
+      setStatus('Menyimpan '+product+' · '+fmt(actualJB)+' JB ke Google Sheets…');
+      // Kirim hanya produk yang berubah. Backend melakukan upsert berdasarkan
+      // tanggal + produk dan mengembalikan hasil verifikasi dalam respons save.
+      // Tidak perlu membaca spreadsheet dua kali dari browser.
+      const payload={action:'save',date:dateEl.value,values:[{product,targetTon:PRODUCTS[product].targetTon,actualJB}]};
+      const saved=await jsonp({action:'save',payload:JSON.stringify(payload)},20000);
+      if(!saved || saved.ok!==true) throw new Error(saved?.message || 'Apps Script tidak mengonfirmasi penyimpanan.');
+      // Code.gs melakukan flush dan verifikasi baca ulang; gunakan hasil respons itu langsung.
+      const returned=Array.isArray(saved.values)?saved.values:[];
+      returned.forEach(item=>{
+        if(Object.prototype.hasOwnProperty.call(PRODUCTS,item.product)) actualByProduct[item.product]=Number(item.actualJB);
       });
-      Object.keys(PRODUCTS).forEach(name=>{
-        if(actualByProduct[name]!==null) merged[name]=actualByProduct[name];
-      });
-      merged[product]=actualJB;
-      const values=Object.keys(PRODUCTS)
-        .filter(name=>merged[name]!==null)
-        .map(name=>({product:name,targetTon:PRODUCTS[name].targetTon,actualJB:merged[name]}));
-      const payload={action:'save',date:dateEl.value,values};
-
-      // Simpan melalui GET+JSONP agar respons Apps Script dapat dibaca browser.
-      // Backend harus memakai Code.gs versi terbaru yang mendukung action=save pada doGet.
-      const saved=await jsonp({action:'save',payload:JSON.stringify(payload)},25000);
-      if(!saved || saved.ok!==true){
-        throw new Error(saved?.message || 'Apps Script tidak mengonfirmasi proses penyimpanan.');
-      }
-
-      // Baca ulang sebagai verifikasi kedua setelah Apps Script selesai menulis.
-      await new Promise(resolve=>setTimeout(resolve,250));
-      const check=await readCurrent();
-      const savedMap=new Map(check.map(item=>[item.product,Number(item.actualJB)]));
-      const confirmed=values.every(item=>savedMap.has(item.product)&&savedMap.get(item.product)===item.actualJB);
-      if(!confirmed){
-        throw new Error('Apps Script menerima permintaan, tetapi hasil baca ulang belum cocok. Periksa tab Actual_Packing_JB dan pastikan spreadsheet tujuan benar.');
-      }
-
-      Object.keys(PRODUCTS).forEach(name=>{actualByProduct[name]=merged[name];});
+      actualByProduct[product]=actualJB;
       rememberSelectedDate();
       renderAll();
-      setStatus('Berhasil disimpan dan diverifikasi di Google Sheets · '+product+' '+fmt(actualJB)+' JB.','ok');
+      setStatus('Tersimpan dan diverifikasi · '+product+' '+fmt(actualJB)+' JB.','ok');
     }catch(err){
       setStatus('Gagal menyimpan: '+(err?.message||String(err)),'err');
     }finally{
