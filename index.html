@@ -476,7 +476,12 @@
   const excelBtn=document.getElementById('excelBtn');
   const fmt=(n,d=0)=>new Intl.NumberFormat('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d}).format(n);
   const localNow=new Date();
-  dateEl.value=new Date(localNow.getTime()-localNow.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  const todayValue=new Date(localNow.getTime()-localNow.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  // Simpan pilihan tanggal saja di browser; angka realisasi tetap selalu dibaca dari Google Sheets.
+  let rememberedDate='';
+  try{rememberedDate=localStorage.getItem('packingMIJB:lastSelectedDate')||'';}catch(_){/* local storage dapat diblokir browser */}
+  dateEl.value=/^\d{4}-\d{2}-\d{2}$/.test(rememberedDate)?rememberedDate:todayValue;
+  function rememberSelectedDate(){try{localStorage.setItem('packingMIJB:lastSelectedDate',dateEl.value);}catch(_){/* abaikan bila storage tidak tersedia */}}
   const actualByProduct={Mipro:null,D3:null,K2:null};
 
   function setStatus(message,type=''){
@@ -624,6 +629,12 @@
         targetTon:Number(r.targetTon||0),achievement:Number(r.achievement||0)
       }));
       lastHistoryRows=rows;lastHistoryRange={from,to};
+      // Rekap Target & Hasil Packing pada menu Report memakai akumulasi seluruh
+      // baris produk dalam rentang tanggal yang dipilih, bukan hanya tanggal entry.
+      const accumulated={Mipro:0,D3:0,K2:0};
+      rows.forEach(r=>{if(Object.prototype.hasOwnProperty.call(accumulated,r.product)) accumulated[r.product]+=r.actualJB;});
+      Object.keys(PRODUCTS).forEach(name=>{actualByProduct[name]=rows.some(r=>r.product===name)?accumulated[name]:null;});
+      renderSummary();
       let sumJB=0,sumZak=0,sumTon=0,sumTarget=0;
       const days=new Set();
       rows.forEach(r=>{sumJB+=r.actualJB;sumZak+=r.actualZak;sumTon+=r.actualTon;sumTarget+=r.targetTon;days.add(r.date||r.dateDisplay);});
@@ -655,7 +666,14 @@
       status.textContent=`Rekap berhasil dimuat: ${rows.length} baris produk dari ${days.size} tanggal.`;status.className='status ok';
     }catch(err){status.textContent=err.message;status.className='status err';}
   }
-  function switchView(id){document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==id);if(id==='reportView')loadHistory();window.scrollTo({top:0,behavior:'smooth'});}
+  function switchView(id){
+    document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==id);
+    // Selalu ambil ulang actual berdasarkan tanggal terpilih saat membuka Entry atau Report.
+    // Dengan begitu data yang sudah tersimpan tidak hilang dari tampilan setelah refresh.
+    if(id==='entryView'||id==='reportView')loadData();
+    if(id==='reportView')loadHistory();
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
   function validate(){
     const product=productEl.value;
     if(!dateEl.value)throw new Error('Tanggal laporan wajib diisi.');
@@ -719,6 +737,7 @@
       }
 
       Object.keys(PRODUCTS).forEach(name=>{actualByProduct[name]=merged[name];});
+      rememberSelectedDate();
       renderAll();
       setStatus('Berhasil disimpan dan diverifikasi di Google Sheets · '+product+' '+fmt(actualJB)+' JB.','ok');
     }catch(err){
@@ -879,7 +898,14 @@
   document.getElementById('historyLoadBtn').addEventListener('click',loadHistory);
   document.getElementById('historyExcelBtn').addEventListener('click',downloadHistoryXlsx);
   productEl.addEventListener('change',renderEntry);
-  dateEl.addEventListener('change',()=>{Object.keys(PRODUCTS).forEach(p=>{actualByProduct[p]=null;});renderAll();setStatus('Tanggal berubah. Klik Muat Data untuk mengambil data tanggal tersebut.');});
+  dateEl.addEventListener('change',()=>{
+    rememberSelectedDate();
+    Object.keys(PRODUCTS).forEach(p=>{actualByProduct[p]=null;});
+    renderAll();
+    setStatus('Tanggal berubah. Mengambil data tersimpan dari Google Sheets...');
+    loadData();
+    if(!document.getElementById('reportView').hidden)loadHistory();
+  });
   saveBtn.addEventListener('click',saveData);loadBtn.addEventListener('click',loadData);excelBtn.addEventListener('click',downloadExcel);
   document.getElementById('printBtn').addEventListener('click',()=>window.print());
   renderAll();
